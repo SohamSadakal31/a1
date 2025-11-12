@@ -1,0 +1,42 @@
+use LibraryDB
+
+db.Book.insertMany([
+    { Title: "MongoDB Basics", Author_name: "Rohit Sharma", Borrowed_status: true, Price: 450 },
+    { Title: "Learning SQL", Author_name: "Sneha Patil", Borrowed_status: false, Price: 280 },
+    { Title: "Advanced DBMS", Author_name: "Rohit Sharma", Borrowed_status: true, Price: 520 },
+    { Title: "Operating Systems", Author_name: "Vikas Mehta", Borrowed_status: false, Price: 310 },
+    { Title: "Computer Networks", Author_name: "Sneha Patil", Borrowed_status: true, Price: 350 },
+    { Title: "Data Structures", Author_name: "Arjun Deshmukh", Borrowed_status: false, Price: 250 },
+    { Title: "AI and ML", Author_name: "Priya Kulkarni", Borrowed_status: true, Price: 600 }
+])
+
+var mapFunction1 = function() {
+    emit(this.Author_name, this.Title)
+}
+var reduceFunction1 = function(key, values) {
+    return values
+}
+db.Book.mapReduce(mapFunction1, reduceFunction1, { out: "Author_Book_List" })
+db.Author_Book_List.find()
+
+var mapFunction2 = function() {
+    if (this.Borrowed_status === true) {
+        emit(this.Author_name, this.Title)
+    }
+}
+var reduceFunction2 = function(key, values) {
+    return values
+}
+db.Book.mapReduce(mapFunction2, reduceFunction2, { out: "Borrowed_Book_List" })
+db.Borrowed_Book_List.find()
+
+var mapFunction3 = function() {
+    if (this.Price > 300) {
+        emit(this.Author_name, this.Title)
+    }
+}
+var reduceFunction3 = function(key, values) {
+    return values
+}
+db.Book.mapReduce(mapFunction3, reduceFunction3, { out: "Price_Book_List" })
+db.Price_Book_List.find()

@@ -1,0 +1,91 @@
+CREATE DATABASE bank_db12;
+USE bank_db12;
+
+CREATE TABLE Branch(
+  bname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Customers(
+  cname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Deposit(
+  actno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  adate DATE,
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+CREATE TABLE Borrow(
+  loanno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+INSERT INTO Branch VALUES
+('Perryridge', 'Nagpur'),
+('Downtown', 'Bombay'),
+('MG Road', 'Delhi');
+
+INSERT INTO Customers VALUES
+('Anil', 'Bombay'),
+('Sunil', 'Nagpur'),
+('Sneha', 'Pune'),
+('Raj', 'Nagpur'),
+('Isha', 'Bombay');
+
+INSERT INTO Deposit VALUES
+(101, 'Anil', 'Perryridge', 5000, '1997-01-15'),
+(102, 'Sneha', 'Downtown', 3000, '1996-12-10'),
+(103, 'Sunil', 'Perryridge', 8000, '1997-04-20'),
+(104, 'Raj', 'Perryridge', 900, '1996-12-30');
+
+INSERT INTO Borrow VALUES
+(201, 'Sunil', 'Perryridge', 9000),
+(202, 'Raj', 'Perryridge', 2500),
+(203, 'Anil', 'Downtown', 1200);
+
+SELECT c.cname
+FROM Customers c
+JOIN Deposit d ON c.cname = d.cname
+JOIN Branch b ON d.bname = b.bname
+WHERE c.city = 'Bombay' AND b.city = 'Nagpur';
+
+SELECT c.cname
+FROM Customers c
+JOIN Deposit d ON c.cname = d.cname
+JOIN Branch b ON d.bname = b.bname
+WHERE c.city = b.city;
+
+SELECT DISTINCT c.cname
+FROM Customers c
+JOIN Deposit d ON c.cname = d.cname
+JOIN Borrow b ON c.cname = b.cname
+WHERE c.city = 'Nagpur';
+
+SELECT DISTINCT c.cname
+FROM Customers c
+JOIN Deposit d ON c.cname = d.cname
+JOIN Borrow b ON c.cname = b.cname
+WHERE d.amount > 1000 AND b.amount > 2000;
+
+SELECT cname
+FROM Customers
+WHERE city = (
+  SELECT city 
+  FROM Branch
+  WHERE bname = (
+    SELECT bname FROM Deposit WHERE cname = 'Sunil'
+  )
+);
+
+CREATE INDEX idx_amount ON Deposit(amount);
+

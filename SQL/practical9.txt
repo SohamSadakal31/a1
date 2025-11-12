@@ -1,0 +1,83 @@
+CREATE DATABASE bank_db;
+USE bank_db;
+
+CREATE TABLE Branch(
+  bname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Customers(
+  cname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Deposit(
+  actno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  adate DATE,
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+CREATE TABLE Borrow(
+  loanno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+INSERT INTO Branch VALUES
+('Perryridge', 'New York'),
+('Downtown', 'Chicago'),
+('MG Road', 'Pune');
+
+INSERT INTO Customers VALUES
+('Anil', 'Pune'),
+('Sneha', 'Mumbai'),
+('Raj', 'Delhi'),
+('Isha', 'Pune');
+
+INSERT INTO Deposit VALUES
+(101, 'Anil', 'Perryridge', 5000, '1997-01-15'),
+(102, 'Sneha', 'Downtown', 3000, '1996-12-10'),
+(103, 'Raj', 'MG Road', 7000, '1997-04-20'),
+(104, 'Isha', 'Perryridge', 9000, '1996-12-30');
+
+INSERT INTO Borrow VALUES
+(201, 'Anil', 'Perryridge', 10000),
+(202, 'Sneha', 'Downtown', 7000),
+(203, 'Raj', 'MG Road', 15000);
+
+SELECT cname 
+FROM Deposit 
+WHERE amount > 4000;
+
+SELECT adate 
+FROM Deposit 
+WHERE cname = 'Anil';
+
+SELECT actno, amount 
+FROM Deposit 
+WHERE adate BETWEEN '1996-12-01' AND '1997-05-01';
+
+SELECT AVG(amount) AS Avg_Balance 
+FROM Deposit 
+WHERE bname = 'Perryridge';
+
+SELECT bname 
+FROM Deposit
+GROUP BY bname
+HAVING AVG(amount) > 1200;
+
+DELETE FROM Deposit 
+WHERE amount < 5000;
+
+CREATE VIEW Deposit_View AS
+SELECT * FROM Deposit;
+-- Query the view
+SELECT * FROM Deposit_View;
+

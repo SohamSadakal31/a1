@@ -1,0 +1,108 @@
+16 a)
+
+-- Create and use database
+CREATE DATABASE BankDB;
+USE BankDB;
+
+-- Create table
+CREATE TABLE Account(
+  acc_no INT,
+  name VARCHAR(30),
+  last_transaction DATE,
+  status VARCHAR(10)
+);
+
+-- Insert sample data
+INSERT INTO Account VALUES
+(1, 'Ravi', '2024-10-01', 'Inactive'),
+(2, 'Sneha', '2025-10-20', 'Active'),
+(3, 'Amit', '2023-09-25', 'Inactive');
+
+-- MySQL procedure using implicit cursor logic
+DELIMITER //
+CREATE PROCEDURE Activate_Accounts()
+BEGIN
+  DECLARE rows_changed INT DEFAULT 0;
+
+  UPDATE Account
+  SET status = 'Active'
+  WHERE DATEDIFF(CURDATE(), last_transaction) > 365
+    AND status = 'Inactive';
+
+  SET rows_changed = ROW_COUNT();
+
+  IF rows_changed > 0 THEN
+    SELECT CONCAT('Accounts activated: ', rows_changed) AS Message;
+  ELSE
+    SELECT 'No inactive accounts found for activation.' AS Message;
+  END IF;
+END //
+DELIMITER ;
+
+-- Run procedure
+CALL Activate_Accounts();
+
+-- Check updated data
+SELECT * FROM Account;
+
+
+16 c)
+
+-- Create and use database
+CREATE DATABASE CollegeDB;
+USE CollegeDB;
+
+-- Create tables
+CREATE TABLE Stud21(
+  roll INT,
+  att INT,
+  status CHAR(1)
+);
+
+CREATE TABLE D_Stud(
+  roll INT,
+  att INT
+);
+
+-- Insert sample data
+INSERT INTO Stud21 VALUES
+(1, 80, NULL),
+(2, 60, NULL),
+(3, 50, NULL),
+(4, 90, NULL);
+
+-- Procedure using explicit cursor
+DELIMITER //
+CREATE PROCEDURE Detain_Students()
+BEGIN
+  DECLARE r INT;
+  DECLARE a INT;
+  DECLARE done INT DEFAULT 0;
+
+  DECLARE cur CURSOR FOR SELECT roll, att FROM Stud21;
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+  OPEN cur;
+
+  read_loop: LOOP
+    FETCH cur INTO r, a;
+    IF done = 1 THEN
+      LEAVE read_loop;
+    END IF;
+
+    IF a < 75 THEN
+      UPDATE Stud21 SET status = 'D' WHERE roll = r;
+      INSERT INTO D_Stud VALUES (r, a);
+    END IF;
+  END LOOP;
+
+  CLOSE cur;
+END //
+DELIMITER ;
+
+-- Run procedure
+CALL Detain_Students();
+
+-- Check results
+SELECT * FROM Stud21;
+SELECT * FROM D_Stud;

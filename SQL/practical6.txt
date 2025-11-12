@@ -1,0 +1,108 @@
+CREATE DATABASE hotel_db6;
+USE hotel_db6;
+
+CREATE TABLE Hotel(
+  HotelNo INT PRIMARY KEY,
+  Name VARCHAR(50),
+  City VARCHAR(30)
+);
+
+CREATE TABLE Room(
+  RoomNo INT,
+  HotelNo INT,
+  Type VARCHAR(20),
+  Price DECIMAL(10,2),
+  PRIMARY KEY (HotelNo, RoomNo),
+  FOREIGN KEY (HotelNo) REFERENCES Hotel(HotelNo)
+);
+
+CREATE TABLE Guest(
+  GuestNo INT PRIMARY KEY,
+  GuestName VARCHAR(50),
+  GuestAddress VARCHAR(100)
+);
+
+CREATE TABLE Booking(
+  HotelNo INT,
+  GuestNo INT,
+  DateFrom DATE,
+  DateTo DATE,
+  RoomNo INT,
+  PRIMARY KEY (HotelNo, GuestNo, DateFrom),
+  FOREIGN KEY (HotelNo) REFERENCES Hotel(HotelNo),
+  FOREIGN KEY (GuestNo) REFERENCES Guest(GuestNo)
+);
+
+INSERT INTO Hotel VALUES
+(1, 'Grosvenor Hotel', 'London'),
+(2, 'Sea View', 'Goa'),
+(3, 'Blue Moon', 'London');
+
+INSERT INTO Room VALUES
+(101, 1, 'Double', 80),
+(102, 1, 'Family', 120),
+(201, 2, 'Single', 60),
+(301, 3, 'Double', 90);
+
+INSERT INTO Guest VALUES
+(1, 'Amit', 'Pune'),
+(2, 'Isha', 'London'),
+(3, 'Raj', 'Delhi');
+
+INSERT INTO Booking VALUES
+(1, 1, '2025-11-01', NULL, 101),
+(1, 2, '2025-11-03', '2025-11-06', 102),
+(2, 3, '2025-11-05', '2025-11-08', 201);
+
+SELECT * FROM Hotel;
+
+SELECT * FROM Hotel WHERE City = 'London';
+
+SELECT g.GuestName
+FROM Guest g
+JOIN Booking b ON g.GuestNo = b.GuestNo
+JOIN Hotel h ON h.HotelNo = b.HotelNo
+WHERE h.Name = 'Grosvenor Hotel'
+AND CURDATE() BETWEEN b.DateFrom AND COALESCE(b.DateTo, CURDATE());
+
+SELECT GuestName, GuestAddress
+FROM Guest
+WHERE GuestAddress LIKE '%London%'
+ORDER BY GuestName ASC;
+
+SELECT * 
+FROM Booking
+WHERE DateTo IS NULL;
+
+SELECT COUNT(*) AS Total_Hotels FROM Hotel;
+
+SELECT r.RoomNo, r.Type, r.Price
+FROM Room r
+JOIN Hotel h ON r.HotelNo = h.HotelNo
+WHERE h.Name = 'Grosvenor Hotel'
+AND r.RoomNo NOT IN (
+  SELECT RoomNo FROM Booking 
+  WHERE HotelNo = h.HotelNo 
+  AND CURDATE() BETWEEN DateFrom AND COALESCE(DateTo, CURDATE())
+);
+
+SELECT h.Name AS HotelName, SUM(r.Price) AS Lost_Income
+FROM Hotel h
+JOIN Room r ON h.HotelNo = r.HotelNo
+WHERE r.RoomNo NOT IN (
+  SELECT RoomNo FROM Booking 
+  WHERE HotelNo = h.HotelNo 
+  AND CURDATE() BETWEEN DateFrom AND COALESCE(DateTo, CURDATE())
+)
+GROUP BY h.Name;
+
+CREATE INDEX idx_price ON Room(Price);
+
+-- Use it in a query
+SELECT * FROM Room WHERE Price < 100;
+
+CREATE VIEW London_Hotels AS
+SELECT * FROM Hotel WHERE City = 'London';
+
+-- Query the view
+SELECT * FROM London_Hotels;

@@ -1,0 +1,34 @@
+use SocialMediaDB
+
+db.Social_Media.insertMany([
+    { User_Id: 1, User_Name: "Rohit", No_of_Posts: 120, No_of_Friends: 8, Friends_List: ["Sneha", "Vikas", "Arjun", "Priya", "Kiran", "Amit", "Nisha", "Meena"], Interests: ["Travel", "Music", "Cricket"] },
+    { User_Id: 2, User_Name: "Sneha", No_of_Posts: 95, No_of_Friends: 6, Friends_List: ["Rohit", "Vikas", "Priya", "Amit", "Karan", "Tina"], Interests: ["Cooking", "Art"] },
+    { User_Id: 3, User_Name: "Vikas", No_of_Posts: 150, No_of_Friends: 10, Friends_List: ["Rohit", "Sneha", "Arjun", "Priya", "Nisha", "Amit", "Tina", "Kiran", "Ravi", "Meena"], Interests: ["Gaming", "Tech"] },
+    { User_Id: 4, User_Name: "Priya", No_of_Posts: 60, No_of_Friends: 3, Friends_List: ["Sneha", "Vikas", "Rohit"], Interests: ["Dance", "Reading"] },
+    { User_Id: 5, User_Name: "Arjun", No_of_Posts: 180, No_of_Friends: 9, Friends_List: ["Vikas", "Rohit", "Priya", "Sneha", "Amit", "Kiran", "Tina", "Ravi", "Meena"], Interests: ["Sports", "Movies"] },
+    { User_Id: 6, User_Name: "Kiran", No_of_Posts: 70, No_of_Friends: 4, Friends_List: ["Rohit", "Amit", "Priya", "Tina"], Interests: ["Yoga", "Cooking"] },
+    { User_Id: 7, User_Name: "Amit", No_of_Posts: 130, No_of_Friends: 7, Friends_List: ["Rohit", "Sneha", "Vikas", "Arjun", "Priya", "Kiran", "Tina"], Interests: ["Technology", "Books"] },
+    { User_Id: 8, User_Name: "Nisha", No_of_Posts: 110, No_of_Friends: 5, Friends_List: ["Rohit", "Vikas", "Sneha", "Arjun", "Priya"], Interests: ["Travel", "Movies"] },
+    { User_Id: 9, User_Name: "Meena", No_of_Posts: 85, No_of_Friends: 6, Friends_List: ["Rohit", "Arjun", "Vikas", "Tina", "Amit", "Sneha"], Interests: ["Music", "Dance"] },
+    { User_Id: 10, User_Name: "Tina", No_of_Posts: 105, No_of_Friends: 8, Friends_List: ["Vikas", "Amit", "Sneha", "Rohit", "Priya", "Arjun", "Ravi", "Kiran"], Interests: ["Photography", "Art"] },
+    { User_Id: 11, User_Name: "Ravi", No_of_Posts: 140, No_of_Friends: 10, Friends_List: ["Rohit", "Arjun", "Vikas", "Priya", "Sneha", "Amit", "Tina", "Meena", "Nisha", "Kiran"], Interests: ["Cars", "Gaming"] },
+    { User_Id: 12, User_Name: "Karan", No_of_Posts: 55, No_of_Friends: 2, Friends_List: ["Sneha", "Amit"], Interests: ["Cricket", "Fitness"] },
+    { User_Id: 13, User_Name: "Pooja", No_of_Posts: 45, No_of_Friends: 3, Friends_List: ["Priya", "Nisha", "Ravi"], Interests: ["Dance", "Cooking"] },
+    { User_Id: 14, User_Name: "Ritika", No_of_Posts: 200, No_of_Friends: 9, Friends_List: ["Ravi", "Arjun", "Priya", "Tina", "Sneha", "Vikas", "Amit", "Nisha", "Kiran"], Interests: ["Music", "Art"] },
+    { User_Id: 15, User_Name: "Dev", No_of_Posts: 170, No_of_Friends: 8, Friends_List: ["Rohit", "Ritika", "Priya", "Tina", "Ravi", "Kiran", "Amit", "Sneha"], Interests: ["Technology", "Gaming"] },
+    { User_Id: 16, User_Name: "Simran", No_of_Posts: 20, No_of_Friends: 2, Friends_List: ["Priya", "Tina"], Interests: ["Cooking", "Dance"] },
+    { User_Id: 17, User_Name: "Rahul", No_of_Posts: 90, No_of_Friends: 4, Friends_List: ["Rohit", "Vikas", "Amit", "Kiran"], Interests: ["Sports", "Travel"] },
+    { User_Id: 18, User_Name: "Snehal", No_of_Posts: 300, No_of_Friends: 12, Friends_List: ["Rohit", "Ritika", "Vikas", "Amit", "Tina", "Priya", "Ravi", "Kiran", "Meena", "Arjun", "Sneha", "Nisha"], Interests: ["Blogging", "Music"] },
+    { User_Id: 19, User_Name: "Ajay", No_of_Posts: 65, No_of_Friends: 5, Friends_List: ["Amit", "Rohit", "Priya", "Tina", "Kiran"], Interests: ["Movies", "Cricket"] },
+    { User_Id: 20, User_Name: "Tejas", No_of_Posts: 115, No_of_Friends: 7, Friends_List: ["Rohit", "Arjun", "Priya", "Amit", "Tina", "Ravi", "Nisha"], Interests: ["Music", "Fitness"] }
+])
+
+db.Social_Media.find().pretty()
+
+db.Social_Media.find({ No_of_Posts: { $gt: 100 } })
+
+db.Social_Media.find({}, { User_Name: 1, Friends_List: 1, _id: 0 })
+
+db.Social_Media.find({ No_of_Friends: { $gt: 5 } }, { User_Id: 1, Friends_List: 1, _id: 0 })
+
+db.Social_Media.find().sort({ No_of_Posts: -1 })

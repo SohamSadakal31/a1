@@ -1,0 +1,97 @@
+15 a)
+
+-- Create and use database
+CREATE DATABASE ClientDB;
+USE ClientDB;
+
+-- Create table
+CREATE TABLE client_master(
+  client_id INT PRIMARY KEY,
+  client_name VARCHAR(50),
+  bal_due DECIMAL(10,2)
+);
+
+-- Insert sample data
+INSERT INTO client_master VALUES
+(1, 'Ravi', 1000),
+(2, 'Sneha', -500),   -- Invalid (for demo)
+(3, 'Amit', 0);
+
+-- Procedure to check business rule
+DELIMITER //
+CREATE PROCEDURE Check_Balance(IN cid INT)
+BEGIN
+  DECLARE bal DECIMAL(10,2);
+
+  SELECT bal_due INTO bal FROM client_master WHERE client_id = cid;
+
+  IF bal < 0 THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Error: Balance due cannot be negative!';
+  ELSE
+    SELECT 'Balance amount is valid.' AS Message;
+  END IF;
+END //
+DELIMITER ;
+
+-- Run example
+CALL Check_Balance(2);   -- Will raise exception
+CALL Check_Balance(1);   -- Valid case
+
+
+15 b)
+
+CREATE DATABASE Library;
+USE Library;
+
+CREATE TABLE Borrow(
+  Roll_no INT,
+  Name VARCHAR(30),
+  DateOfIssue DATE,
+  NameOfBook VARCHAR(50),
+  Status CHAR(1)
+);
+
+CREATE TABLE Fine(
+  Roll_no INT,
+  Date DATE,
+  Amt DECIMAL(10,2)
+);
+
+INSERT INTO Borrow VALUES
+(1, 'Ravi', '2025-10-01', 'DBMS', 'I');
+
+DELIMITER //
+CREATE PROCEDURE ReturnBook(IN r INT, IN book VARCHAR(50), IN return_date DATE)
+BEGIN
+  DECLARE issue_date DATE;
+  DECLARE days_diff INT;
+  DECLARE fine DECIMAL(10,2);
+
+  SELECT DateOfIssue INTO issue_date FROM Borrow
+  WHERE Roll_no = r AND NameOfBook = book;
+
+  SET days_diff = DATEDIFF(return_date, issue_date);
+
+  IF days_diff <= 15 THEN
+    SET fine = 0;
+  ELSEIF days_diff <= 30 THEN
+    SET fine = days_diff * 5;
+  ELSE
+    SET fine = days_diff * 50;
+  END IF;
+
+  UPDATE Borrow SET Status = 'R' WHERE Roll_no = r AND NameOfBook = book;
+
+  IF fine > 0 THEN
+    INSERT INTO Fine VALUES (r, return_date, fine);
+  END IF;
+
+  SELECT CONCAT('Book Returned! Fine = Rs.', fine) AS Message;
+END //
+DELIMITER ;
+
+-- Example run
+CALL ReturnBook(1, 'DBMS', '2025-10-25');
+SELECT * FROM Borrow;
+SELECT * FROM Fine;

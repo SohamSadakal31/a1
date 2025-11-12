@@ -1,0 +1,116 @@
+// 1️⃣ Create / Use Database
+use UserDB
+
+// 2️⃣ Create Collection
+db.createCollection("users")
+
+// 3️⃣ Insert Sample Documents
+db.users.insertMany([
+  {
+    id: 0,
+    name: "Leanne Flinn",
+    email: "leanne.flinn@unilogic.com",
+    work: "Unilogic",
+    age: 27,
+    gender: "Male",
+    Salary: 16660,
+    hobbies: ["Acrobatics", "Photography", "Papier-Mache"]
+  },
+  {
+    id: 1,
+    name: "Sophie Miles",
+    email: "sophie.miles@zenith.com",
+    work: "Zenith",
+    age: 30,
+    gender: "Female",
+    Salary: 19000,
+    hobbies: ["Photography", "Reading", "Cooking"]
+  },
+  {
+    id: 2,
+    name: "John Parker",
+    email: "john.parker@datahub.com",
+    work: "Datahub",
+    age: 25,
+    gender: "Male",
+    Salary: 21000,
+    hobbies: ["Acrobatics", "Gaming", "Photography"]
+  },
+  {
+    id: 3,
+    name: "Emily Carter",
+    email: "emily.carter@techno.com",
+    work: "Techno",
+    age: 29,
+    gender: "Female",
+    Salary: 25000,
+    hobbies: ["Cooking", "Photography"]
+  }
+])
+
+// ✅ Check the inserted documents
+db.users.find().pretty()
+
+// ----------------------------------------------------------
+// 4️⃣ MAPREDUCE #1 → Get count of Males and Females
+// ----------------------------------------------------------
+
+// Map function emits gender as key and 1 as value
+var mapGender = function() {
+  emit(this.gender, 1);
+};
+
+// Reduce function adds all counts for the same gender
+var reduceGender = function(key, values) {
+  return Array.sum(values);
+};
+
+// Execute MapReduce
+db.users.mapReduce(
+  mapGender,
+  reduceGender,
+  { out: "gender_count" }
+);
+
+// Display result
+print("------ Gender Count ------");
+db.gender_count.find().pretty();
+
+// ✅ Expected Output:
+// { "_id": "Male", "value": 2 }
+// { "_id": "Female", "value": 2 }
+
+// ----------------------------------------------------------
+// 5️⃣ MAPREDUCE #2 → Count number of users for each hobby
+// ----------------------------------------------------------
+
+// Map function emits each hobby name as key and 1 as value
+var mapHobbies = function() {
+  for (var i = 0; i < this.hobbies.length; i++) {
+    emit(this.hobbies[i], 1);
+  }
+};
+
+// Reduce function sums all counts for same hobby
+var reduceHobbies = function(key, values) {
+  return Array.sum(values);
+};
+
+// Execute MapReduce
+db.users.mapReduce(
+  mapHobbies,
+  reduceHobbies,
+  { out: "hobby_count" }
+);
+
+// Display result
+print("------ Hobby Count ------");
+db.hobby_count.find().pretty();
+
+// ✅ Expected Output:
+// { "_id": "Acrobatics", "value": 2 }
+// { "_id": "Photography", "value": 3 }
+// { "_id": "Papier-Mache", "value": 1 }
+// { "_id": "Reading", "value": 1 }
+// { "_id": "Cooking", "value": 2 }
+// { "_id": "Gaming", "value": 1 }

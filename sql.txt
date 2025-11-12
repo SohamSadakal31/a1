@@ -1,0 +1,314 @@
+🧩 1. What is a Database?
+
+A database is an organized collection of data that can be easily accessed, managed, and updated.
+
+💾 2. What is DBMS?
+
+DBMS (Database Management System) is software used to store and manage data efficiently.
+👉 Example: MS Access, dBase, XML.
+
+🧮 3. What is RDBMS?
+
+RDBMS (Relational DBMS) stores data in tables (rows and columns) and maintains relationships between them using keys.
+👉 Example: MySQL, Oracle, PostgreSQL.
+
+🗝 4. What is a Primary Key?
+
+A primary key uniquely identifies each record in a table.
+➡ Example: StudentID in a Student table.
+
+🔑 5. What is a Foreign Key?
+
+A foreign key is a field in one table that refers to the primary key of another table, creating a relationship.
+
+🧱 6. What is Normalization?
+
+Normalization is the process of organizing data to reduce redundancy (duplicate data) and improve integrity.
+
+⚙ 7. What is Denormalization?
+
+It is the process of combining tables to improve query performance, sometimes increasing redundancy.
+
+📋 8. What are SQL Commands?
+
+SQL commands are categorized as:
+
+DDL (Data Definition Language) → CREATE, ALTER, DROP
+
+DML (Data Manipulation Language) → INSERT, UPDATE, DELETE
+
+DCL (Data Control Language) → GRANT, REVOKE
+
+TCL (Transaction Control Language) → COMMIT, ROLLBACK
+
+🧠 9. What is a Query?
+
+A query is a request to the database to retrieve or modify data.
+➡ Example: SELECT * FROM Students;
+
+🧩 10. What is a Schema?
+
+A schema is the overall structure or design of a database — includes tables, fields, and relationships.
+
+💡 11. What is a View?
+
+A view is a virtual table created from one or more tables using a query.
+It doesn’t store data, only displays it.
+
+📦 12. What is a Table?
+
+A table is a collection of related data stored in rows and columns.
+
+📜 13. What is a Tuple?
+
+A tuple is a single row in a table.
+➡ Example: One student record.
+
+🧾 14. What is an Attribute?
+
+An attribute is a column in a table.
+➡ Example: Name, RollNo, Marks.
+
+🧰 15. What is a Constraint?
+
+A constraint enforces rules on data in tables.
+Examples:
+
+PRIMARY KEY
+
+FOREIGN KEY
+
+UNIQUE
+
+CHECK
+
+NOT NULL
+
+🔄 16. What is a Join?
+
+A JOIN combines rows from two or more tables based on a related column.
+Types:
+
+INNER JOIN
+
+LEFT JOIN
+
+RIGHT JOIN
+
+FULL JOIN
+
+📊 17. What is a Cartesian Product?
+
+It is the result of combining all rows of one table with all rows of another — without any condition.
+
+⚡ 18. What is a Candidate Key?
+
+All columns that can uniquely identify a record are candidate keys.
+Out of them, one is chosen as the primary key.
+
+🕒 19. What is a Transaction?
+
+A transaction is a group of SQL operations performed as a single unit.
+It follows ACID properties (Atomicity, Consistency, Isolation, Durability).
+
+🧮 20. What are ACID Properties?
+
+A – Atomicity → All or nothing
+
+C – Consistency → Data must be valid
+
+I – Isolation → Transactions don’t interfere
+
+D – Durability → Changes remain permanent
+
+🔐 21. What is Data Integrity?
+
+It ensures accuracy and consistency of data in the database.
+
+⚙️ 22. What is a Stored Procedure?
+
+A stored procedure is a predefined SQL code that can be reused many times.
+
+💬 23. What is a Trigger?
+
+A trigger automatically executes in response to a specific event (like INSERT, UPDATE, DELETE).
+
+🧩 24. What is a Cursor?
+
+A cursor allows row-by-row processing of query results.
+
+🧱 25. What is the difference between DELETE, TRUNCATE, and DROP?
+Command	Description
+DELETE	Removes selected rows (can use WHERE).
+TRUNCATE	Removes all rows, keeps structure.
+DROP	Deletes entire table (structure + data).
+
+🔹 26. What is a Super Key?
+
+A super key is a set of one or more attributes that can uniquely identify a record in a table.
+➡ Example: (RollNo), (RollNo + Name)
+
+🔹 27. What is an Alternate Key?
+
+An alternate key is any candidate key that is not chosen as the primary key.
+
+🔹 28. What is a Composite Key?
+
+A composite key is made up of two or more attributes that together uniquely identify a record.
+➡ Example: (StudentID, CourseID)
+
+🔹 29. What is a Unique Key?
+
+It ensures that all values in a column are different, but unlike a primary key, it can have NULL values.
+
+🔹 30. What is a NULL value?
+
+A NULL represents missing or unknown data, not zero or empty.
+
+🔹 31. What is a Domain?
+
+A domain is the set of possible values an attribute can have.
+➡ Example: Age domain = {1–100}
+
+🔹 32. What is E-R Model?
+
+Entity-Relationship Model represents data as entities, attributes, and relationships.
+Used for designing databases.
+
+🔹 33. What is an Entity?
+
+An entity is a real-world object that can be identified.
+➡ Example: Student, Teacher, Course.
+
+🔹 34. What is an Attribute?
+
+An attribute is a property or characteristic of an entity.
+➡ Example: Name, Age, RollNo.
+
+🔹 35. What are the types of Attributes?
+
+Simple – Cannot be divided (Name)
+
+Composite – Can be divided (FullName → First, Last)
+
+Derived – Calculated (Age from DOB)
+
+Multivalued – Has multiple values (Phone numbers)
+
+🔹 36. What is a Relationship?
+
+It shows the association between two entities.
+➡ Example: Student enrolls in Course.
+
+🔹 37. Types of Relationships in ER Model:
+
+One-to-One (1:1)
+
+One-to-Many (1:N)
+
+Many-to-Many (M:N)
+
+🔹 38. What is Cardinality?
+
+Cardinality defines the number of instances of one entity that are associated with another.
+
+🔹 39. What is a Data Model?
+
+A data model is a way to describe the structure and relationships of data.
+➡ Examples: Hierarchical, Network, Relational, Object-oriented.
+
+🔹 40. What is a Database Instance?
+
+It is the data stored in the database at a particular moment.
+
+🔹 41. What is a Database Schema?
+
+It’s the blueprint or structure that defines how data is organized (tables, fields, relationships).
+
+🔹 42. What is DDL?
+
+Data Definition Language — defines database structure.
+➡ Commands: CREATE, ALTER, DROP.
+
+🔹 43. What is DML?
+
+Data Manipulation Language — used to manage data inside tables.
+➡ Commands: SELECT, INSERT, UPDATE, DELETE.
+
+🔹 44. What is DCL?
+
+Data Control Language — controls access to the database.
+➡ Commands: GRANT, REVOKE.
+
+🔹 45. What is TCL?
+
+Transaction Control Language — manages transactions.
+➡ Commands: COMMIT, ROLLBACK, SAVEPOINT.
+
+🔹 46. What is a Subquery?
+
+A query inside another query.
+➡ Example:
+
+SELECT name FROM students WHERE marks > (SELECT AVG(marks) FROM students);
+
+🔹 47. What is a Correlated Subquery?
+
+A subquery that depends on the outer query for its value.
+
+🔹 48. What is an Index?
+
+An index improves the speed of data retrieval.
+➡ Works like an index in a book.
+
+🔹 49. What is the difference between HAVING and WHERE?
+Clause	Used With	Works On	Example
+WHERE	Rows	Individual records	WHERE marks > 50
+HAVING	Groups	Aggregate functions	HAVING AVG(marks) > 60
+🔹 50. What is a Constraint Violation?
+
+It occurs when an operation breaks a rule defined by a constraint (like inserting duplicate primary key).
+
+🔹 51. What is a Check Constraint?
+
+It ensures that values in a column meet a specific condition.
+➡ Example: CHECK (age >= 18)
+
+🔹 52. What is a Default Constraint?
+
+It assigns a default value to a column when no value is given.
+➡ Example: DEFAULT 'India'
+
+🔹 53. What is a Self Join?
+
+A join where a table is joined with itself.
+➡ Example: Find employees who report to the same manager.
+
+🔹 54. What is a Cross Join?
+
+It returns the Cartesian product of two tables (all combinations).
+
+🔹 55. What is an Equi Join?
+
+A join condition that uses an equality (=) operator between columns.
+
+🔹 56. What is a Non-Equi Join?
+
+A join that uses a condition other than (=), such as <, >, BETWEEN, etc.
+
+🔹 57. What is a Natural Join?
+
+It automatically joins tables based on columns with the same name.
+
+🔹 58. What is Data Independence?
+
+It means data and programs are separate, so changes in data structure don’t affect the programs.
+
+🔹 59. What is a Deadlock?
+
+A deadlock occurs when two transactions are waiting for each other to release resources.
+
+🔹 60. What is a Lock?
+
+A lock is a mechanism used to control concurrent access to data in a database.
+

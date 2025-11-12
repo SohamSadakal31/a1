@@ -1,0 +1,37 @@
+// 1️⃣ Create / Use Database
+use GameDB
+
+// 2️⃣ Create Collection
+db.createCollection("games")
+
+// 3️⃣ Insert 5 Game Documents
+db.games.insertMany([
+  { name: "Valorant", gametype: "Shooter", rating: 95 },
+  { name: "FIFA 24", gametype: "Sports", rating: 88 },
+  { name: "Minecraft", gametype: "Adventure", rating: 92 },
+  { name: "GTA V", gametype: "Action", rating: 97 },
+  { name: "PUBG", gametype: "Battle Royale", rating: 85 }
+])
+
+// 4️⃣ Query: Display all games
+db.games.find().pretty()
+
+// 5️⃣ Query: Display 3 highest rated games
+db.games.find().sort({ rating: -1 }).limit(3).pretty()
+
+// 6️⃣ Update two favourite games with achievements
+db.games.updateOne(
+  { name: "GTA V" },
+  { $set: { achievements: ["Game Master", "Speed Demon"] } }
+)
+
+db.games.updateOne(
+  { name: "Valorant" },
+  { $set: { achievements: ["Game Master", "Speed Demon"] } }
+)
+
+// 7️⃣ Query: Display all games that have both "Game Master" and "Speed Demon"
+db.games.find({ achievements: { $all: ["Game Master", "Speed Demon"] } }).pretty()
+
+// 8️⃣ Query: Display only games that have achievements field
+db.games.find({ achievements: { $exists: true } }).pretty()

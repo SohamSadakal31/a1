@@ -1,0 +1,81 @@
+CREATE DATABASE bank_db11;
+USE bank_db11;
+
+CREATE TABLE Branch(
+  bname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Customers(
+  cname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Deposit(
+  actno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  adate DATE,
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+CREATE TABLE Borrow(
+  loanno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+INSERT INTO Branch VALUES
+('Perryridge', 'New York'),
+('KAROLBAGH', 'Delhi'),
+('Downtown', 'Pune');
+
+INSERT INTO Customers VALUES
+('Anil', 'Pune'),
+('Sneha', 'Mumbai'),
+('Sunil', 'Delhi'),
+('Isha', 'Pune');
+
+INSERT INTO Deposit VALUES
+(101, 'Anil', 'Perryridge', 5000, '1997-01-15'),
+(102, 'Sneha', 'Downtown', 3000, '1996-12-10'),
+(103, 'Sunil', 'KAROLBAGH', 7000, '1997-04-20'),
+(104, 'Isha', 'Downtown', 9000, '1996-12-30');
+
+INSERT INTO Borrow VALUES
+(201, 'Anil', 'Perryridge', 10000),
+(202, 'Sneha', 'Downtown', 7000),
+(203, 'Sunil', 'KAROLBAGH', 15000);
+
+SELECT adate 
+FROM Deposit 
+WHERE cname = 'Anil';
+
+ALTER TABLE Deposit 
+MODIFY amount DECIMAL(12,2);
+
+SELECT cname 
+FROM Customers 
+WHERE city = 'Pune';
+
+SELECT city 
+FROM Branch 
+WHERE bname = 'KAROLBAGH';
+
+SELECT COUNT(*) AS Total_Customers 
+FROM Customers;
+
+DELETE FROM Borrow WHERE cname = 'Sunil';
+DELETE FROM Deposit WHERE cname = 'Sunil';
+DELETE FROM Customers WHERE cname = 'Sunil';
+
+CREATE VIEW Deposit_View AS
+SELECT * FROM Deposit;
+-- Query the view
+SELECT * FROM Deposit_View;
+

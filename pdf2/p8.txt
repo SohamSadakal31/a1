@@ -1,0 +1,84 @@
+CREATE DATABASE CompanyDB;
+USE CompanyDB;
+
+CREATE TABLE Manager (
+    Manager_id INT PRIMARY KEY,
+    Manager_name VARCHAR(50)
+);
+
+CREATE TABLE Locations (
+    Location_id INT PRIMARY KEY,
+    street_address VARCHAR(100),
+    postal_code VARCHAR(10),
+    city VARCHAR(50),
+    state VARCHAR(50),
+    country_id VARCHAR(50)
+);
+
+CREATE TABLE Departments (
+    Department_id INT PRIMARY KEY,
+    Department_name VARCHAR(50),
+    Manager_id INT,
+    Location_id INT,
+    FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+    FOREIGN KEY (Location_id) REFERENCES Locations(Location_id)
+);
+
+CREATE TABLE Employee (
+    Employee_id INT PRIMARY KEY,
+    First_name VARCHAR(50),
+    Last_name VARCHAR(50),
+    hire_date DATE,
+    salary DECIMAL(10,2),
+    Job_title VARCHAR(50),
+    manager_id INT,
+    department_id INT,
+    FOREIGN KEY (manager_id) REFERENCES Manager(Manager_id),
+    FOREIGN KEY (department_id) REFERENCES Departments(Department_id)
+);
+
+INSERT INTO Manager VALUES
+(1, 'Rohit'),
+(2, 'Sneha'),
+(3, 'Vikas');
+
+INSERT INTO Locations VALUES
+(101, 'MG Road', '411001', 'Pune', 'Maharashtra', 'IND'),
+(102, 'Main Street', '10001', 'New York', 'NY', 'USA'),
+(103, 'Baker Street', '40001', 'London', 'England', 'UK');
+
+INSERT INTO Departments VALUES
+(10, 'HR', 1, 101),
+(20, 'IT', 2, 102),
+(30, 'Finance', 3, 103);
+
+INSERT INTO Employee VALUES
+(1001, 'Arjun', 'Patil', '2015-06-10', 35000, 'Analyst', 1, 10),
+(1002, 'Sneha', 'Singh', '2017-08-22', 40000, 'Developer', 2, 20),
+(1003, 'Vikas', 'Mehta', '2016-02-10', 45000, 'Manager', 2, 20),
+(1004, 'Priya', 'Sharma', '2018-09-15', 30000, 'Tester', 3, 30),
+(1005, 'Rohit', 'Jones', '2014-03-25', 28000, 'Clerk', 1, 10);
+
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary > (
+    SELECT salary FROM Employee WHERE Last_name = 'Singh'
+);
+
+SELECT e.First_name, e.Last_name
+FROM Employee e
+JOIN Departments d ON e.department_id = d.Department_id
+JOIN Locations l ON d.Location_id = l.Location_id
+WHERE e.manager_id IS NOT NULL AND l.country_id = 'USA';
+
+SELECT First_name, Last_name, salary
+FROM Employee
+WHERE salary > (SELECT AVG(salary) FROM Employee);
+
+SELECT e.Employee_id, e.Last_name AS Employee_Name, e.manager_id, m.Manager_name
+FROM Employee e
+JOIN Manager m ON e.manager_id = m.Manager_id;
+
+SELECT First_name, Last_name, hire_date
+FROM Employee
+WHERE hire_date > (SELECT hire_date FROM Employee WHERE Last_name = 'Jones');

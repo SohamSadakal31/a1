@@ -1,0 +1,77 @@
+CREATE DATABASE company;
+USE company;
+
+CREATE TABLE Dept (
+  deptno INT PRIMARY KEY, 
+  deptname VARCHAR(30), 
+  location VARCHAR(30)
+);
+
+CREATE TABLE Emp (
+  eno INT PRIMARY KEY,
+  ename VARCHAR(30),
+  job VARCHAR(20),
+  hiredate DATE,
+  salary DECIMAL(10, 2),
+  commission DECIMAL(10, 2),
+  deptno INT,
+  FOREIGN KEY (deptno) REFERENCES Dept(deptno)
+);
+
+
+INSERT INTO Dept 
+VALUES 
+(10, 'Dev', 'Pune'),
+(20, 'Sales', 'Mumbai'),
+(30, 'HR', 'Delhi');
+
+INSERT INTO Emp 
+VALUES 
+(101, 'Isha', 'SALSEMAN', '1980-09-10', 3500, 200, 20),
+(102, 'Rahul', 'MANAGER', '1981-08-15', 5000, 300, 10),
+(103, 'Irfan', 'CLERK', '1981-07-20', 2000, NULL, 10),
+(104, 'Meena', 'SALSEMAN', '1982-03-01', 4000, 500, 20);
+
+SELECT MAX(salary) AS Max_Salary
+FROM Emp
+Where job = 'SALSEMAN';
+
+SELECT ename
+FROM Emp
+WHERE ename LIKE 'I%';
+
+SELECT *
+FROM Emp
+WHERE hiredate < '1981-09-30';
+
+SELECT * 
+FROM Emp 
+ORDER BY salary DESC;
+
+SELECT COUNT(*) AS Total_Employees, AVG(salary) AS Avg_Salary
+FROM Emp 
+WHERE deptno = 20;
+
+SELECT hiredate, AVG(salary) AS Avg_Salary, MIN(salary) AS Min_Salary
+FROM Emp 
+WHERE deptno = 10
+GROUP BY hiredate; 
+
+SELECT e.ename, d.deptname
+FROM Emp e
+Join Dept d ON e.deptno = d.deptno;
+
+SELECT deptno, SUM(salary) AS Total_Salary
+FROM Emp 
+GROUP BY deptno;
+
+SELECT e.* 
+FROM Emp e
+JOIN Dept d ON e.deptno = d.deptno 
+WHERE d.deptname = 'Dev';
+
+UPDATE Emp 
+SET salary = salary * 1.05
+WHERE deptno = 10;
+
+

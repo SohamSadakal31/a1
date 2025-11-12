@@ -1,0 +1,101 @@
+CREATE DATABASE duty_db;
+USE duty_db;
+
+CREATE TABLE Employee(
+  emp_no INT PRIMARY KEY,
+  name VARCHAR(50),
+  skill VARCHAR(30),
+  pay_rate DECIMAL(10,2)
+);
+
+CREATE TABLE `Position`(
+  posting_no INT PRIMARY KEY,
+  skill VARCHAR(30)
+);
+
+CREATE TABLE Duty_allocation(
+  posting_no INT,
+  emp_no INT,
+  day DATE,
+  shift VARCHAR(20),
+  FOREIGN KEY (posting_no) REFERENCES `Position`(posting_no),
+  FOREIGN KEY (emp_no) REFERENCES Employee(emp_no)
+);
+
+INSERT INTO Employee VALUES
+(123459, 'Amit', 'Chef', 20000),
+(123460, 'Isha', 'Waiter', 15000),
+(123461, 'Raj', 'Chef', 18000),
+(123462, 'Sneha', 'Manager', 25000),
+(123463, 'XYZ', 'Chef', 22000);
+
+INSERT INTO Position VALUES
+(1, 'Chef'), (2, 'Waiter'), (3, 'Manager');
+
+INSERT INTO Duty_allocation VALUES
+(1, 123461, '1986-04-05', 'Morning'),
+(2, 123463, '1986-04-06', 'Evening'),
+(3, 123462, '1986-04-05', 'Night'),
+(1, 123459, '1986-04-07', 'Morning'),
+(1, 123459, '1986-04-08', 'Evening');
+
+SELECT * 
+FROM Duty_allocation
+WHERE emp_no = 123461
+AND MONTH(day) = 4
+AND YEAR(day) = 1986;
+
+SELECT d.shift, d.day
+FROM Duty_allocation d
+JOIN Employee e ON d.emp_no = e.emp_no
+WHERE e.name = 'XYZ';
+
+SELECT * 
+FROM Employee
+WHERE pay_rate >= (
+  SELECT pay_rate FROM Employee WHERE name = 'XYZ'
+);
+
+SELECT name, pay_rate 
+FROM Employee
+WHERE emp_no < 123460
+AND pay_rate > ANY (
+  SELECT pay_rate FROM Employee WHERE emp_no >= 123460
+);
+
+SELECT e.name 
+FROM Employee e
+WHERE e.skill = 'Chef'
+AND NOT EXISTS (
+  SELECT * FROM Position p 
+  WHERE p.skill = 'Chef'
+  AND p.posting_no NOT IN (
+    SELECT posting_no FROM Duty_allocation WHERE emp_no = e.emp_no
+  )
+);
+
+SELECT * 
+FROM Employee
+WHERE pay_rate = (SELECT MIN(pay_rate) FROM Employee);
+
+SELECT emp_no 
+FROM Duty_allocation
+GROUP BY emp_no
+HAVING COUNT(DISTINCT day) >= 2;
+
+SELECT DISTINCT e.name
+FROM Employee e
+JOIN Duty_allocation d ON e.emp_no = d.emp_no
+WHERE e.skill = 'Chef';
+
+SELECT e.name
+FROM Employee e
+WHERE e.emp_no NOT IN (
+  SELECT emp_no FROM Duty_allocation
+);
+
+SELECT shift, COUNT(DISTINCT emp_no) AS No_Of_Employees
+FROM Duty_allocation
+GROUP BY shift;
+
+

@@ -1,0 +1,54 @@
+CREATE TABLE Products (
+    Product_id NUMBER PRIMARY KEY,
+    Product_Name VARCHAR2(50),
+    Product_Type VARCHAR2(30),
+    Price NUMBER
+);
+
+INSERT INTO Products VALUES (1, 'T-Shirt', 'Apparel', 1500);
+INSERT INTO Products VALUES (2, 'Jeans', 'Apparel', 2500);
+INSERT INTO Products VALUES (3, 'Watch', 'Accessories', 7000);
+INSERT INTO Products VALUES (4, 'Shoes', 'Apparel', 5500);
+INSERT INTO Products VALUES (5, 'Laptop', 'Electronics', 60000);
+
+DECLARE
+    v_min NUMBER;
+    v_max NUMBER;
+    v_id Products.Product_id%TYPE;
+    v_name Products.Product_Name%TYPE;
+    v_type Products.Product_Type%TYPE;
+    v_price Products.Price%TYPE;
+    CURSOR c_products(p_min NUMBER, p_max NUMBER) IS
+        SELECT * FROM Products WHERE Price BETWEEN p_min AND p_max AND Product_Type = 'Apparel';
+BEGIN
+    v_min := &Enter_Min_Price;
+    v_max := &Enter_Max_Price;
+    OPEN c_products(v_min, v_max);
+    LOOP
+        FETCH c_products INTO v_id, v_name, v_type, v_price;
+        EXIT WHEN c_products%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE('ID: ' || v_id || ' Name: ' || v_name || ' Type: ' || v_type || ' Price: ' || v_price);
+    END LOOP;
+    CLOSE c_products;
+END;
+/
+
+DECLARE
+    CURSOR c_explicit IS SELECT * FROM Products WHERE Price > 5000;
+    v_rec Products%ROWTYPE;
+BEGIN
+    OPEN c_explicit;
+    LOOP
+        FETCH c_explicit INTO v_rec;
+        EXIT WHEN c_explicit%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE('ID: ' || v_rec.Product_id || ' Name: ' || v_rec.Product_Name || ' Type: ' || v_rec.Product_Type || ' Price: ' || v_rec.Price);
+    END LOOP;
+    CLOSE c_explicit;
+END;
+/
+
+BEGIN
+    UPDATE Products SET Price = Price + 1000;
+    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' records updated.');
+END;
+/

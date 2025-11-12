@@ -1,0 +1,690 @@
+🔹 SECTION A — CURSORS
+
+1️⃣ What is a Cursor in PL/SQL?
+A cursor is a pointer or handle to the context area where the result of a SQL query is stored, used to process rows one at a time.
+
+2️⃣ Why are cursors needed in PL/SQL?
+When a query returns multiple rows, cursors let you access each row individually and perform operations row by row.
+
+3️⃣ What are the two main types of cursors in PL/SQL?
+
+Implicit Cursor: Created automatically for DML and SELECT statements that return a single row.
+
+Explicit Cursor: Declared by the programmer for queries returning multiple rows.
+
+4️⃣ What is the difference between implicit and explicit cursors?
+
+Feature	Implicit Cursor	Explicit Cursor
+Created automatically	Declared manually	
+For single-row queries	For multi-row queries	
+Accessed via SQL% attributes	Accessed via OPEN, FETCH, CLOSE	
+No control over rows	Full control over rows	
+
+5️⃣ What are cursor attributes in PL/SQL?
+
+Attribute	Description
+%FOUND	TRUE if a row was fetched successfully
+%NOTFOUND	TRUE if no row was fetched
+%ROWCOUNT	Returns number of rows processed
+%ISOPEN	TRUE if the cursor is open
+
+6️⃣ What are the different stages of using an explicit cursor?
+
+DECLARE the cursor
+
+OPEN the cursor
+
+FETCH data into variables
+
+CLOSE the cursor
+
+7️⃣ What is a parameterized cursor?
+A cursor that accepts parameters at runtime, allowing queries to be reused with different input values.
+
+8️⃣ What are the advantages of parameterized cursors?
+
+Code reusability
+
+Dynamic control
+
+Cleaner logic for repetitive queries
+
+9️⃣ What happens if you forget to close a cursor?
+It remains open in memory, causing memory leaks and performance issues.
+
+🔟 Can we use multiple cursors in one PL/SQL block?
+Yes. You can declare and use multiple cursors, each operating independently.
+
+1️⃣1️⃣ What is a cursor FOR loop?
+A special loop that automatically opens, fetches, and closes a cursor.
+Example:
+
+FOR rec IN cursor_name LOOP ... END LOOP;
+
+
+1️⃣2️⃣ What are the advantages of using a cursor FOR loop?
+
+Simplifies code (no need for OPEN/FETCH/CLOSE)
+
+Reduces risk of forgetting to close cursor
+
+Cleaner and readable syntax
+
+1️⃣3️⃣ What is the difference between cursor and collection?
+
+Cursor	Collection
+Processes data row-by-row	Holds multiple rows in memory
+Works with SQL query result set	Works with arrays or tables
+Slower for bulk operations	Faster for bulk operations
+
+1️⃣4️⃣ What is Bulk Collect?
+A feature that fetches multiple rows into a collection at once, improving performance compared to row-by-row fetching.
+
+1️⃣5️⃣ What is the use of cursor attributes like SQL%ROWCOUNT?
+It helps to know how many rows were affected by the most recent SQL statement — useful in updates or loops.
+
+🔹 SECTION B — TRIGGERS
+
+1️⃣6️⃣ What is a Trigger in PL/SQL?
+A trigger is a stored PL/SQL block that automatically executes when a specific event (INSERT, UPDATE, DELETE) occurs on a table or view.
+
+1️⃣7️⃣ Why do we use triggers?
+
+To enforce business rules automatically
+
+For auditing and logging changes
+
+For validation before data entry
+
+For automatic synchronization between tables
+
+1️⃣8️⃣ What are the types of triggers in PL/SQL?
+Based on timing and scope:
+
+Before / After triggers — When the trigger fires.
+
+Row-level / Statement-level triggers — How often it fires.
+
+1️⃣9️⃣ What is the difference between BEFORE and AFTER triggers?
+
+BEFORE Trigger	AFTER Trigger
+Fires before DML executes	Fires after DML completes
+Used for validation	Used for logging or auditing
+Can prevent the DML	Cannot prevent the DML
+
+2️⃣0️⃣ What is the difference between row-level and statement-level triggers?
+
+Row-Level Trigger	Statement-Level Trigger
+Executes once for each row affected	Executes once per DML statement
+Uses :OLD and :NEW	Cannot use :OLD or :NEW
+Example: Auditing record changes	Example: Logging operation type
+
+2️⃣1️⃣ What are pseudo-records in triggers?
+:OLD and :NEW are pseudo-records used to access old and new column values of a row during update or delete operations.
+
+2️⃣2️⃣ What events can fire a trigger?
+DML triggers can fire on:
+
+INSERT
+
+UPDATE
+
+DELETE
+
+DDL and system triggers can also fire on:
+
+CREATE, DROP, ALTER (DDL)
+
+LOGON, LOGOFF, SHUTDOWN (System)
+
+2️⃣3️⃣ Can you have multiple triggers on the same table?
+Yes, multiple triggers can exist, but Oracle executes them in creation order (or by FOLLOWS clause if specified).
+
+2️⃣4️⃣ What is a Compound Trigger?
+Introduced in Oracle 11g, it allows defining multiple timing points (before/after statement and before/after row) in a single trigger, preventing mutating table errors.
+
+2️⃣5️⃣ What is a Mutating Table Error?
+Occurs when a row-level trigger tries to query or modify the same table that fired it.
+Error: ORA-04091: table is mutating.
+Fixed by using a compound or statement-level trigger.
+
+2️⃣6️⃣ Can triggers be disabled or dropped?
+Yes.
+
+Disable → ALTER TRIGGER trg_name DISABLE;
+
+Drop → DROP TRIGGER trg_name;
+
+2️⃣7️⃣ What is the difference between a trigger and a constraint?
+
+Trigger	Constraint
+Executes procedural code	Enforces rule declaratively
+More flexible (can use logic)	Simple rule enforcement
+Executes automatically	Evaluated during DML
+
+2️⃣8️⃣ Can a trigger call a procedure or function?
+Yes, a trigger can call other stored procedures or functions to modularize logic.
+
+2️⃣9️⃣ Can you commit or rollback inside a trigger?
+Not in a standard DML trigger — doing so causes an error.
+Use autonomous transactions for independent commits.
+
+3️⃣0️⃣ What are autonomous transactions in triggers?
+A transaction that commits or rolls back independently of the main transaction — often used for audit logging.
+
+3️⃣1️⃣ Can triggers be created on views?
+Yes, INSTEAD OF triggers can be created on views to handle DML operations indirectly.
+
+🔹 SECTION C — RELATED PL/SQL THEORY
+
+3️⃣2️⃣ What are stored procedures in PL/SQL?
+Reusable named PL/SQL blocks that perform a specific task and can be executed manually or by programs.
+
+3️⃣3️⃣ What is the difference between a procedure and a function?
+
+Procedure	Function
+May or may not return a value	Must return a value
+Called independently	Can be used in SQL
+RETURN optional	RETURN mandatory
+
+3️⃣4️⃣ What are Packages in PL/SQL?
+A collection of related procedures, functions, variables, and cursors grouped together.
+It has two parts: Specification (interface) and Body (implementation).
+
+3️⃣5️⃣ What is the benefit of using packages?
+
+Modularity
+
+Encapsulation
+
+Reusability
+
+Easier maintenance
+
+3️⃣6️⃣ What is Exception Propagation in PL/SQL?
+When an exception occurs in a block and is not handled there, it propagates to the enclosing block until caught or the program ends.
+
+3️⃣7️⃣ What is the difference between predefined and user-defined exceptions?
+
+Predefined	User-defined
+Built into Oracle	Declared manually
+Example: NO_DATA_FOUND	Example: insufficient_balance
+
+3️⃣8️⃣ What is the RAISE_APPLICATION_ERROR procedure used for?
+Used to display custom error messages in triggers or procedures.
+Example:
+
+RAISE_APPLICATION_ERROR(-20001, 'Salary too low');
+
+
+3️⃣9️⃣ What are the advantages of using triggers in databases?
+
+Enforces business rules automatically
+
+Ensures data integrity
+
+Helps in audit and logging
+
+Reduces application code complexity
+
+4️⃣0️⃣ What are the disadvantages or limitations of triggers?
+
+Hidden execution (harder to debug)
+
+Can slow down DML operations
+
+Complex dependencies between triggers can cause performance issues
+
+🔹 SECTION 1: PL/SQL BASICS (Theory)
+
+1️⃣ What is PL/SQL?
+PL/SQL stands for Procedural Language extension of SQL.
+It’s Oracle’s procedural language that combines SQL with programming constructs like loops, conditions, and exceptions.
+
+2️⃣ Why do we need PL/SQL?
+Because SQL alone can’t handle business logic (like loops or conditions). PL/SQL allows procedural control (IF, FOR, WHILE, etc.), reusability, and better performance by sending blocks to the server at once.
+
+3️⃣ What are the main sections of a PL/SQL block?
+
+DECLARE – defines variables, cursors, exceptions
+
+BEGIN – actual executable code
+
+EXCEPTION – handles errors
+
+END; – ends the block
+
+Example:
+
+DECLARE
+   v_name VARCHAR2(20);
+BEGIN
+   SELECT ename INTO v_name FROM emp WHERE empno=101;
+   DBMS_OUTPUT.PUT_LINE('Name: '||v_name);
+EXCEPTION
+   WHEN NO_DATA_FOUND THEN
+      DBMS_OUTPUT.PUT_LINE('No record found');
+END;
+
+
+4️⃣ What is a PL/SQL block?
+It is the smallest unit of PL/SQL — consisting of declaration, execution, and exception-handling parts.
+
+5️⃣ What are different types of PL/SQL blocks?
+
+Anonymous block: Not stored in the database.
+
+Named block: Stored for reuse (e.g., Procedures, Functions, Packages, Triggers).
+
+6️⃣ What are variables in PL/SQL?
+Variables store temporary data during execution.
+Example:
+
+roll NUMBER(3);
+name VARCHAR2(20);
+
+
+7️⃣ How to print output in PL/SQL?
+Use the built-in procedure:
+
+DBMS_OUTPUT.PUT_LINE('Message');
+
+
+8️⃣ What is the difference between SQL and PL/SQL?
+
+SQL	PL/SQL
+Declarative	Procedural
+Executes one command at a time	Executes a block of code
+No control structures	Has loops, conditions, exceptions
+Used for queries	Used for programming logic
+
+9️⃣ What are the advantages of PL/SQL?
+
+Block structure
+
+Exception handling
+
+Improved performance
+
+Portability
+
+Security (via stored procedures)
+
+🔟 What are PL/SQL data types?
+
+Scalar: NUMBER, CHAR, DATE, BOOLEAN
+
+Composite: RECORD, TABLE
+
+Reference: CURSOR
+
+Large object: BLOB, CLOB
+
+🔹 SECTION 2: EXCEPTION HANDLING
+
+1️⃣1️⃣ What is an exception?
+An exception is an error that occurs during program execution.
+
+1️⃣2️⃣ What are types of exceptions in PL/SQL?
+
+Predefined exceptions – internally defined (e.g., NO_DATA_FOUND, ZERO_DIVIDE)
+
+User-defined exceptions – created by programmers.
+
+1️⃣3️⃣ How do you declare and use user-defined exceptions?
+
+DECLARE
+   e_invalid_balance EXCEPTION;
+   bal NUMBER := -100;
+BEGIN
+   IF bal < 0 THEN
+      RAISE e_invalid_balance;
+   END IF;
+EXCEPTION
+   WHEN e_invalid_balance THEN
+      DBMS_OUTPUT.PUT_LINE('Balance cannot be negative');
+END;
+
+
+1️⃣4️⃣ What are the commonly used predefined exceptions?
+
+NO_DATA_FOUND → No rows returned
+
+TOO_MANY_ROWS → Multiple rows returned
+
+ZERO_DIVIDE → Division by zero
+
+INVALID_NUMBER → Conversion failed
+
+1️⃣5️⃣ What is the purpose of the RAISE statement?
+It explicitly triggers an exception manually.
+Example:
+
+IF bal_due < 0 THEN
+   RAISE invalid_balance;
+END IF;
+
+
+1️⃣6️⃣ What is a named exception?
+A user-defined exception with a custom name declared in the DECLARE section.
+
+1️⃣7️⃣ What is PRAGMA EXCEPTION_INIT?
+Used to associate a user-defined name with an Oracle error number.
+Example:
+
+PRAGMA EXCEPTION_INIT(my_exception, -20001);
+
+⚙ Practical-based Exception Handling
+
+1️⃣8️⃣ Attendance Check Example
+
+DECLARE
+   v_roll stud.roll%TYPE := &roll;
+   v_att stud.att%TYPE;
+BEGIN
+   SELECT att INTO v_att FROM stud WHERE roll = v_roll;
+   IF v_att < 75 THEN
+      UPDATE stud SET status = 'D' WHERE roll = v_roll;
+      DBMS_OUTPUT.PUT_LINE('Term not granted');
+   ELSE
+      UPDATE stud SET status = 'ND' WHERE roll = v_roll;
+      DBMS_OUTPUT.PUT_LINE('Term granted');
+   END IF;
+EXCEPTION
+   WHEN NO_DATA_FOUND THEN
+      DBMS_OUTPUT.PUT_LINE('Invalid Roll Number');
+END;
+
+
+1️⃣9️⃣ User-defined Exception for Bank Withdrawal
+
+DECLARE
+   v_accno NUMBER := &accno;
+   v_bal account_master.balance%TYPE;
+   v_with NUMBER := &withdraw;
+   ex_low_balance EXCEPTION;
+BEGIN
+   SELECT balance INTO v_bal FROM account_master WHERE accno = v_accno;
+   IF v_with > v_bal THEN
+      RAISE ex_low_balance;
+   ELSE
+      UPDATE account_master SET balance = balance - v_with WHERE accno = v_accno;
+      DBMS_OUTPUT.PUT_LINE('Withdrawal Successful');
+   END IF;
+EXCEPTION
+   WHEN ex_low_balance THEN
+      DBMS_OUTPUT.PUT_LINE('Error: Insufficient balance');
+END;
+
+
+2️⃣0️⃣ Business Rule Exception (bal_due < 0)
+
+DECLARE
+   e_neg_bal EXCEPTION;
+   v_bal client_master.bal_due%TYPE;
+BEGIN
+   SELECT bal_due INTO v_bal FROM client_master WHERE client_no=&client;
+   IF v_bal < 0 THEN
+      RAISE e_neg_bal;
+   END IF;
+EXCEPTION
+   WHEN e_neg_bal THEN
+      DBMS_OUTPUT.PUT_LINE('Business Rule Violated: Balance due < 0');
+END;
+
+
+2️⃣1️⃣ Fine Calculation Example
+
+DECLARE
+   v_roll borrow.roll_no%TYPE := &roll;
+   v_days NUMBER := &days;
+   v_fine NUMBER;
+BEGIN
+   IF v_days BETWEEN 15 AND 30 THEN
+      v_fine := v_days * 5;
+   ELSIF v_days > 30 THEN
+      v_fine := v_days * 50;
+   ELSE
+      v_fine := v_days * 5;
+   END IF;
+   UPDATE borrow SET status='R' WHERE roll_no=v_roll;
+   INSERT INTO fine VALUES(v_roll, SYSDATE, v_fine);
+   DBMS_OUTPUT.PUT_LINE('Fine = '||v_fine);
+EXCEPTION
+   WHEN NO_DATA_FOUND THEN
+      DBMS_OUTPUT.PUT_LINE('Invalid Roll Number');
+END;
+
+🔹 SECTION 3: CURSORS
+
+2️⃣2️⃣ What is a cursor?
+A cursor is a pointer that holds the result of a query for row-by-row processing.
+
+2️⃣3️⃣ Types of cursors?
+
+Implicit cursor: Automatically created for DML statements.
+
+Explicit cursor: Declared by the programmer for SELECT queries.
+
+2️⃣4️⃣ What are cursor attributes?
+
+Attribute	Description
+%FOUND	TRUE if a record is found
+%NOTFOUND	TRUE if no record found
+%ROWCOUNT	Number of rows processed
+%ISOPEN	TRUE if cursor is open
+
+2️⃣5️⃣ Example of Implicit Cursor
+
+BEGIN
+   UPDATE account SET status='ACTIVE' WHERE last_tran_date < SYSDATE-365;
+   IF SQL%FOUND THEN
+      DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' accounts activated.');
+   ELSE
+      DBMS_OUTPUT.PUT_LINE('No inactive accounts found.');
+   END IF;
+END;
+
+
+2️⃣6️⃣ Example of Explicit Cursor
+
+DECLARE
+   CURSOR c1 IS SELECT roll, att FROM stud21;
+   v_roll stud21.roll%TYPE;
+   v_att stud21.att%TYPE;
+BEGIN
+   OPEN c1;
+   LOOP
+      FETCH c1 INTO v_roll, v_att;
+      EXIT WHEN c1%NOTFOUND;
+      IF v_att < 75 THEN
+         UPDATE stud21 SET status='D' WHERE roll=v_roll;
+         INSERT INTO d_stud VALUES(v_roll, v_att, 'D');
+      END IF;
+   END LOOP;
+   CLOSE c1;
+END;
+
+
+2️⃣7️⃣ Parameterized Cursor Example
+
+DECLARE
+   CURSOR c1(p_dno emp.d_no%TYPE) IS
+      SELECT e_no, salary FROM emp WHERE d_no=p_dno;
+   v_e emp.e_no%TYPE;
+   v_sal emp.salary%TYPE;
+   v_avg NUMBER;
+BEGIN
+   OPEN c1(10);
+   LOOP
+      FETCH c1 INTO v_e, v_sal;
+      EXIT WHEN c1%NOTFOUND;
+      INSERT INTO dept_salary VALUES(10, v_sal);
+   END LOOP;
+   CLOSE c1;
+END;
+
+🔹 SECTION 4: TRIGGERS
+
+2️⃣8️⃣ What is a trigger?
+A trigger is a stored PL/SQL block that automatically executes when a specific event (INSERT, UPDATE, DELETE) occurs.
+
+2️⃣9️⃣ Types of triggers?
+
+Before / After – Defines when the trigger fires
+
+Row-level / Statement-level – Defines whether it fires for each row or once per statement.
+
+3️⃣0️⃣ Syntax of a trigger
+
+CREATE OR REPLACE TRIGGER trg_name
+BEFORE INSERT OR UPDATE ON emp
+FOR EACH ROW
+BEGIN
+   DBMS_OUTPUT.PUT_LINE('Trigger fired');
+END;
+
+
+3️⃣1️⃣ What is the difference between row-level and statement-level triggers?
+
+Row-Level	Statement-Level
+Executes once per row affected	Executes once per SQL statement
+Uses :OLD and :NEW	Cannot use :OLD, :NEW
+
+3️⃣2️⃣ Example: Audit Trigger (Row-Level)
+
+CREATE OR REPLACE TRIGGER trg_audit
+AFTER DELETE OR UPDATE ON clientmstr
+FOR EACH ROW
+BEGIN
+   INSERT INTO audit_trade VALUES(:OLD.client_id, :OLD.name, SYSDATE);
+END;
+
+
+3️⃣3️⃣ Example: Salary Validation Trigger
+
+CREATE OR REPLACE TRIGGER trg_salary_check
+BEFORE INSERT OR UPDATE ON emp
+FOR EACH ROW
+BEGIN
+   IF :NEW.salary < 50000 THEN
+      INSERT INTO tracking VALUES(:NEW.e_no, :NEW.salary);
+      RAISE_APPLICATION_ERROR(-20001, 'Salary cannot be less than 50000');
+   END IF;
+END;
+
+
+3️⃣4️⃣ When does a BEFORE trigger execute?
+Before the DML operation (good for data validation).
+
+3️⃣5️⃣ When does an AFTER trigger execute?
+After the DML operation (good for auditing or logging).
+
+3️⃣6️⃣ What are pseudo records in triggers?
+:NEW and :OLD are pseudo-records that hold new and old values of the row being modified.
+
+3️⃣7️⃣ Can a trigger call another trigger?
+Yes, indirectly — one trigger’s operation can fire another if they act on the same table.
+
+3️⃣8️⃣ How do you disable a trigger?
+
+ALTER TRIGGER trg_name DISABLE;
+
+
+3️⃣9️⃣ How do you see all triggers in a schema?
+
+SELECT trigger_name, triggering_event FROM user_triggers;
+
+🔹 SECTION 5: MIXED PRACTICALS & THEORY
+
+4️⃣0️⃣ Difference between Procedures and Triggers
+
+Procedure	Trigger
+Executed manually	Executes automatically
+Has parameters	No parameters
+Called from programs	Invoked by events
+
+4️⃣1️⃣ Can a trigger call a procedure?
+Yes, triggers can call stored procedures for modular code.
+
+4️⃣2️⃣ What is %TYPE and %ROWTYPE?
+
+%TYPE – uses datatype of an existing column
+
+%ROWTYPE – declares a record having same structure as a table row
+
+4️⃣3️⃣ What is the difference between DELETE and TRUNCATE?
+DELETE removes rows one by one and can be rolled back.
+TRUNCATE removes all rows instantly and cannot be rolled back.
+
+4️⃣4️⃣ What is a Nested Block?
+PL/SQL allows blocks inside blocks; inner blocks can have their own exception handling.
+
+4️⃣5️⃣ What is a Parameterized Cursor used for?
+To pass values dynamically at runtime (like department number, roll number, etc.).
+
+4️⃣6️⃣ What is the purpose of %ROWCOUNT?
+Returns the number of rows affected by the last SQL statement.
+
+4️⃣7️⃣ What happens if no record is found in SELECT INTO?
+PL/SQL raises the NO_DATA_FOUND exception.
+
+4️⃣8️⃣ What happens if multiple rows are returned in SELECT INTO?
+PL/SQL raises the TOO_MANY_ROWS exception.
+
+4️⃣9️⃣ What is a stored function?
+A reusable PL/SQL block that returns a value.
+
+CREATE OR REPLACE FUNCTION getSal(p_id NUMBER) RETURN NUMBER IS
+   v_sal NUMBER;
+BEGIN
+   SELECT salary INTO v_sal FROM emp WHERE empno=p_id;
+   RETURN v_sal;
+END;
+
+
+5️⃣0️⃣ What is a stored procedure?
+A PL/SQL block stored in the database that can be executed multiple times without recompilation.
+
+5️⃣1️⃣ Difference between Function and Procedure
+
+Function	Procedure
+Returns a value	May or may not return
+Used in SQL queries	Cannot be used in SQL directly
+Must have RETURN	RETURN optional
+
+5️⃣2️⃣ What are Packages?
+Packages group related procedures, functions, and variables together for modular programming.
+
+5️⃣3️⃣ What is Transaction Control in PL/SQL?
+COMMIT, ROLLBACK, and SAVEPOINT control transaction changes.
+
+5️⃣4️⃣ What is the purpose of RAISE_APPLICATION_ERROR?
+Used to raise custom error messages in triggers and procedures.
+Example:
+
+RAISE_APPLICATION_ERROR(-20001, 'Custom error message');
+
+
+5️⃣5️⃣ Can you have multiple exceptions in a PL/SQL block?
+Yes, you can handle multiple exceptions using multiple WHEN clauses.
+
+5️⃣6️⃣ What happens if an exception is not handled?
+The block terminates abruptly and control passes to the enclosing block (if any).
+
+5️⃣7️⃣ What is a pragma directive?
+Compiler instruction, like PRAGMA EXCEPTION_INIT.
+
+5️⃣8️⃣ What is the benefit of using cursors?
+They allow row-by-row processing of data — useful in business logic and updates.
+
+5️⃣9️⃣ What are autonomous transactions?
+Transactions that execute independently from the main transaction (often used in logging triggers).
+
+6️⃣0️⃣ What are the advantages of Triggers?
+
+Automatic validation or logging
+
+Enforcing complex business rules
+
+Auditing changes

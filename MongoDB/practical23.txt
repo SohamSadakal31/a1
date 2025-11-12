@@ -1,0 +1,70 @@
+// 1️⃣ Create / Use Database
+use ZipDB
+
+// 2️⃣ Create Collection
+db.createCollection("zipcodes")
+
+// 3️⃣ Insert Sample Data (so you don't need zip.json)
+db.zipcodes.insertMany([
+  { _id: "1001", city: "TIMKEN", state: "KS", pop: 1800, loc: [ -99.278, 38.470 ] },
+  { _id: "1002", city: "DODGE CITY", state: "KS", pop: 27000, loc: [ -100.017, 37.755 ] },
+  { _id: "1003", city: "AGAWAM", state: "MA", pop: 15338, loc: [ -72.6227, 42.0702 ] },
+  { _id: "1004", city: "SPRINGFIELD", state: "MA", pop: 29000, loc: [ -72.5898, 42.1015 ] },
+  { _id: "1005", city: "HAYS", state: "KS", pop: 20500, loc: [ -99.321, 38.879 ] }
+])
+
+// Check inserted data
+db.zipcodes.find().pretty()
+
+// 4️⃣ Create Indexes
+
+// (a) Single field index on city
+db.zipcodes.createIndex({ city: 1 })
+
+// (b) Composite (compound) index on city and state
+db.zipcodes.createIndex({ city: 1, state: 1 })
+
+// (c) Multikey index on loc (since loc is an array)
+db.zipcodes.createIndex({ loc: 1 })
+
+// View all indexes created
+db.zipcodes.getIndexes()
+
+// ✅ Expected Output Example:
+// [
+//   { "v": 2, "key": { "id": 1 }, "name": "_id" },
+//   { "v": 2, "key": { "city": 1 }, "name": "city_1" },
+//   { "v": 2, "key": { "city": 1, "state": 1 }, "name": "city_1_state_1" },
+//   { "v": 2, "key": { "loc": 1 }, "name": "loc_1" }
+// ]
+
+// 5️⃣ Fire Queries
+
+// (1) Display all cities having population above 1600
+db.zipcodes.find({ pop: { $gt: 1600 } }, { _id: 0, city: 1, pop: 1 }).pretty()
+
+// ✅ Example Output:
+// { "city": "TIMKEN", "pop": 1800 }
+// { "city": "DODGE CITY", "pop": 27000 }
+// { "city": "AGAWAM", "pop": 15338 }
+// { "city": "SPRINGFIELD", "pop": 29000 }
+// { "city": "HAYS", "pop": 20500 }
+
+// (2) Display all cities in state “KS”
+db.zipcodes.find({ state: "KS" }, { _id: 0, city: 1, state: 1 }).pretty()
+
+// ✅ Example Output:
+// { "city": "TIMKEN", "state": "KS" }
+// { "city": "DODGE CITY", "state": "KS" }
+// { "city": "HAYS", "state": "KS" }
+
+// (3) Display location of city “TIMKEN”
+db.zipcodes.find({ city: "TIMKEN" }, { _id: 0, city: 1, loc: 1 }).pretty()
+
+// ✅ Example Output:
+// { "city": "TIMKEN", "loc": [ -99.278, 38.470 ] }
+
+// 6️⃣ Optional: Analyze the query performance
+db.zipcodes.find({ state: "KS" }).explain("executionStats")
+
+// (You can use this to show that the index is used and query runs faster)

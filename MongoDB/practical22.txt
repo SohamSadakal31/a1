@@ -1,0 +1,62 @@
+// 1️⃣ Create Database
+use DYPIT
+
+// 2️⃣ Create Collections
+db.createCollection("Teachers")
+db.createCollection("Students")
+
+// 3️⃣ Insert Sample Data
+db.Teachers.insertMany([
+  { Tname: "Praveen", dno: 1, dname: "Computer", experience: 5, salary: 20000, date_of_joining: "2018-06-10" },
+  { Tname: "Rajesh", dno: 2, dname: "IT", experience: 8, salary: 30000, date_of_joining: "2017-04-12" },
+  { Tname: "Amit", dno: 3, dname: "E&TC", experience: 10, salary: 25000, date_of_joining: "2016-05-15" },
+  { Tname: "Neha", dno: 1, dname: "Computer", experience: 4, salary: 18000, date_of_joining: "2019-08-15" },
+  { Tname: "Sneha", dno: 2, dname: "IT", experience: 6, salary: 22000, date_of_joining: "2020-01-10" }
+])
+
+db.Students.insertMany([
+  { Sname: "Ravi", roll_no: 1, class: "SE" },
+  { Sname: "XYZ", roll_no: 2, class: "TE" },
+  { Sname: "Sneha", roll_no: 3, class: "BE" }
+])
+
+// 4️⃣ Display department-wise average salary
+db.Teachers.aggregate([
+  { $group: { _id: "$dname", AvgSalary: { $avg: "$salary" } } }
+])
+
+// 5️⃣ Display number of employees working in each department
+db.Teachers.aggregate([
+  { $group: { _id: "$dname", NoOfTeachers: { $sum: 1 } } }
+])
+
+// 6️⃣ Display department-wise total salary (only depts with total >= 50000)
+db.Teachers.aggregate([
+  { $group: { _id: "$dname", TotalSalary: { $sum: "$salary" } } },
+  { $match: { TotalSalary: { $gte: 50000 } } }
+])
+
+// 7️⃣ Using operators like max, min, avg, sum
+db.Teachers.aggregate([
+  { $group: {
+      _id: null,
+      MaxSalary: { $max: "$salary" },
+      MinSalary: { $min: "$salary" },
+      AvgSalary: { $avg: "$salary" },
+      TotalSalary: { $sum: "$salary" }
+  }}
+])
+
+// 8️⃣ Create unique index on any field (e.g., teacher name)
+db.Teachers.createIndex({ Tname: 1 }, { unique: true })
+
+// 9️⃣ Create compound index on two fields (e.g., department name and salary)
+db.Teachers.createIndex({ dname: 1, salary: -1 })
+
+// 🔟 Show all indexes in database DYPIT (for all collections)
+show dbs
+show collections
+
+// To view indexes for a particular collection:
+db.Teachers.getIndexes()
+db.Students.getIndexes()

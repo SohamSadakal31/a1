@@ -1,0 +1,32 @@
+use ZipDB
+
+db.createCollection("zipcodes")
+
+db.zipcodes.insertMany([
+  { _id: "1001", city: "AGAWAM", state: "MA", pop: 15338 },
+  { _id: "1002", city: "CUSHMAN", state: "MA", pop: 36963 },
+  { _id: "1003", city: "BARRE", state: "VT", pop: 4546 },
+  { _id: "1004", city: "BELMONT", state: "VT", pop: 6200 },
+  { _id: "1005", city: "CLINTON", state: "NY", pop: 24000 },
+  { _id: "1006", city: "NEW YORK", state: "NY", pop: 85000 },
+  { _id: "1007", city: "LAWRENCE", state: "KS", pop: 35000 },
+  { _id: "1008", city: "HAYS", state: "KS", pop: 20500 },
+  { _id: "1009", city: "TOPEKA", state: "KS", pop: 15000 },
+  { _id: "1010", city: "SPRINGFIELD", state: "MA", pop: 21000 }
+])
+
+var mapState = function() {
+  emit(this.state, this.pop);
+};
+
+var reduceState = function(key, values) {
+  return Array.sum(values);
+};
+
+db.zipcodes.mapReduce(
+  mapState,
+  reduceState,
+  { out: "state_population" }
+);
+
+db.state_population.find().pretty();

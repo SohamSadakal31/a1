@@ -1,0 +1,59 @@
+use college;
+
+db.Student.insertMany([
+  { roll_no: 1, name: "Amit", class: "TE", dept: "Computer", aggregate_marks: 85 },
+  { roll_no: 2, name: "Riya", class: "TE", dept: "IT", aggregate_marks: 75 },
+  { roll_no: 3, name: "Sohan", class: "TE", dept: "Computer", aggregate_marks: 90 },
+  { roll_no: 4, name: "Priya", class: "SE", dept: "ENTC", aggregate_marks: 88 },
+  { roll_no: 5, name: "Rahul", class: "SE", dept: "Computer", aggregate_marks: 70 },
+  { roll_no: 6, name: "Sneha", class: "SE", dept: "ENTC", aggregate_marks: 92 },
+  { roll_no: 7, name: "Manish", class: "BE", dept: "IT", aggregate_marks: 80 },
+  { roll_no: 8, name: "Kiran", class: "BE", dept: "Computer", aggregate_marks: 85 },
+  { roll_no: 9, name: "Tina", class: "BE", dept: "IT", aggregate_marks: 95 },
+  { roll_no: 10, name: "Anil", class: "BE", dept: "Computer", aggregate_marks: 75 }
+]);
+
+var mapTotalTE = function() {
+  if (this.class === "TE") emit(this.dept, this.aggregate_marks);
+};
+
+var reduceTotalTE = function(key, values) {
+  return Array.sum(values);
+};
+
+db.Student.mapReduce(mapTotalTE, reduceTotalTE, { out: "TotalMarks_TE" });
+db.TotalMarks_TE.find();
+
+var mapHighestSE = function() {
+  if (this.class === "SE") emit(this.dept, this.aggregate_marks);
+};
+
+var reduceHighestSE = function(key, values) {
+  return Math.max.apply(Math, values);
+};
+
+db.Student.mapReduce(mapHighestSE, reduceHighestSE, { out: "HighestMarks_SE" });
+db.HighestMarks_SE.find();
+
+var mapAverageBE = function() {
+  if (this.class === "BE") emit(this.dept, { sum: this.aggregate_marks, count: 1 });
+};
+
+var reduceAverageBE = function(key, values) {
+  var result = { sum: 0, count: 0 };
+  values.forEach(function(v) {
+    result.sum += v.sum;
+    result.count += v.count;
+  });
+  return result;
+};
+
+var finalizeAverageBE = function(key, reducedValue) {
+  return reducedValue.sum / reducedValue.count;
+};
+
+db.Student.mapReduce(mapAverageBE, reduceAverageBE, {
+  out: "AverageMarks_BE",
+  finalize: finalizeAverageBE
+});
+db.AverageMarks_BE.find();

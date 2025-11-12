@@ -1,0 +1,66 @@
+CREATE DATABASE EmployeeDB;
+USE EmployeeDB;
+
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    dept_id INT,
+    emp_name VARCHAR(50),
+    DoJ DATE,
+    salary DECIMAL(10,2),
+    commission DECIMAL(10,2),
+    job_title VARCHAR(50)
+);
+
+INSERT INTO Employee VALUES
+(101, 10, 'Rohit', '2010-06-15', 12000, NULL, 'Manager'),
+(102, 10, 'Sneha', '2012-08-20', 9000, NULL, 'Analyst'),
+(103, 20, 'Vikas', '2015-01-10', 2500, NULL, 'Clerk'),
+(104, 30, 'Priya', '2008-03-05', 7000, NULL, 'Assistant'),
+(105, 20, 'Arjun', '2020-11-11', 4000, NULL, 'Developer');
+
+DELIMITER //
+CREATE PROCEDURE Update_Commission()
+BEGIN
+    DECLARE v_experience INT;
+    DECLARE v_emp_id INT;
+    DECLARE v_salary DECIMAL(10,2);
+    DECLARE v_doj DATE;
+    DECLARE done INT DEFAULT 0;
+    DECLARE cur CURSOR FOR SELECT emp_id, salary, DoJ FROM Employee;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+    OPEN cur;
+    read_loop: LOOP
+        FETCH cur INTO v_emp_id, v_salary, v_doj;
+        IF done = 1 THEN
+            LEAVE read_loop;
+        END IF;
+        SET v_experience = FLOOR(MONTHS_BETWEEN(CURDATE(), v_doj)/12);
+        IF v_salary > 10000 THEN
+            UPDATE Employee SET commission = v_salary * 0.004 WHERE emp_id = v_emp_id;
+        ELSEIF v_salary < 10000 AND v_experience > 10 THEN
+            UPDATE Employee SET commission = v_salary * 0.0035 WHERE emp_id = v_emp_id;
+        ELSEIF v_salary < 3000 THEN
+            UPDATE Employee SET commission = v_salary * 0.0025 WHERE emp_id = v_emp_id;
+        ELSE
+            UPDATE Employee SET commission = v_salary * 0.0015 WHERE emp_id = v_emp_id;
+        END IF;
+    END LOOP;
+    CLOSE cur;
+END //
+DELIMITER ;
+
+CALL Update_Commission();
+
+DELIMITER //
+CREATE FUNCTION Get_Manager(p_dept_id INT)
+RETURNS VARCHAR(50)
+DETERMINISTIC
+BEGIN
+    DECLARE v_manager VARCHAR(50);
+    SELECT emp_name INTO v_manager FROM Employee 
+    WHERE dept_id = p_dept_id AND job_title = 'Manager' LIMIT 1;
+    RETURN v_manager;
+END //
+DELIMITER ;
+
+SELECT Get_Manager(10) AS Manager_Name;

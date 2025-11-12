@@ -1,0 +1,53 @@
+use CollegeDB
+
+db.Student_Data.insertMany([
+  { Student_ID: 101, Student_Name: "Rohit", Department: "Computer", Marks: 85 },
+  { Student_ID: 102, Student_Name: "Sneha", Department: "Mechanical", Marks: 78 },
+  { Student_ID: 103, Student_Name: "Vikas", Department: "Computer", Marks: 92 },
+  { Student_ID: 104, Student_Name: "Priya", Department: "ENTC", Marks: 88 },
+  { Student_ID: 105, Student_Name: "Kiran", Department: "Computer", Marks: 76 },
+  { Student_ID: 106, Student_Name: "Riya", Department: "Mechanical", Marks: 95 },
+  { Student_ID: 107, Student_Name: "Nisha", Department: "ENTC", Marks: 80 },
+  { Student_ID: 108, Student_Name: "Arjun", Department: "Civil", Marks: 91 },
+  { Student_ID: 109, Student_Name: "Manoj", Department: "Civil", Marks: 67 },
+  { Student_ID: 110, Student_Name: "Ankit", Department: "Computer", Marks: 89 }
+])
+
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      Average_Marks: { $avg: "$Marks" },
+      Students: { $push: { Name: "$Student_Name", Marks: "$Marks" } }
+    }
+  }
+])
+
+db.Student_Data.aggregate([
+  {
+    $group: {
+      _id: "$Department",
+      Total_Students: { $sum: 1 }
+    }
+  }
+])
+
+db.Student_Data.aggregate([
+  { $sort: { Department: 1, Marks: -1 } },
+  {
+    $group: {
+      _id: "$Department",
+      Topper: { $first: "$Student_Name" },
+      Highest_Marks: { $first: "$Marks" }
+    }
+  },
+  { $sort: { Highest_Marks: -1 } }
+])
+
+db.Student_Data.createIndex({ Student_ID: 1 })
+
+db.Student_Data.createIndex({ Student_Name: 1, Department: 1 })
+
+db.Student_Data.dropIndex("Student_ID_1")
+
+db.Student_Data.dropIndex("Student_Name_1_Department_1")

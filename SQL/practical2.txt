@@ -1,0 +1,101 @@
+CREATE DATABASE employee_company;
+USE employee_company;
+
+CREATE TABLE Employee (
+  emp_name VARCHAR(30) PRIMARY KEY,
+  street VARCHAR(50),
+  city VARCHAR(30)
+);
+
+CREATE TABLE Company (
+  company_name VARCHAR(50) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Works (
+  emp_name VARCHAR(30),
+  company_name VARCHAR(50),
+  salary DECIMAL(10, 2),
+  FOREIGN KEY (emp_name) REFERENCES Employee(emp_name)
+);
+
+CREATE TABLE Manages (
+  emp_name VARCHAR(30),
+  manager_name VARCHAR(30)
+);
+
+INSERT INTO Employee 
+VALUES
+('Amit','MG Road','Pune'),
+('Isha','Link Street','Mumbai'),
+('Raj','Main Street','Delhi'),
+('Sneha','Shivaji Road','Pune');
+
+INSERT INTO Company VALUES
+('First Bank Corporation','Mumbai'),
+('Small Bank Corporation','Pune'),
+('TechCorp','Delhi');
+
+INSERT INTO Works VALUES
+('Amit','First Bank Corporation', 1200), 
+('Isha', 'Small Bank Corporation', 8000), 
+('Raj', 'TechCorp', 15000),
+('Sneha', 'First', 11000);
+
+INSERT INTO Manages VALUES 
+('Amit', 'Sneha'),
+('Raj', 'Isha'),
+('Sneha', 'Raj');
+
+SELECT emp_name
+FROM Works
+WHERE company_name = 'First Bank Corporation';
+
+SELECT emp_name
+FROM Works
+WHERE company_name <> 'First Bank Corporation';
+
+SELECT company_name
+FROM Works 
+GROUP BY company_name
+ORDER BY COUNT(emp_name) DESC
+LIMIT 1;
+
+SELECT company_name
+FROM Company
+WHERE city IN (
+  SELECT city FROM Company WHERE company_name = 'Small Bank Corporation'
+);
+
+SELECT e.*
+FROM Employee e
+JOIN Works w ON e.emp_name = w.emp_name
+WHERE w.salary > 10000;
+
+UPDATE Works
+SET salary = salary * 1.10
+WHERE Company_name = 'First Bank Corporation';
+
+SELECT emp_name, manager_name
+FROM Manages;
+
+SELECT e.emp_name, e.street, e.city
+FROM Employee e
+JOIN Works w ON e.emp_name = w.emp_name
+WHERE w.company_name = 'First Bank Corporation' AND w.salary > 10000;
+
+SELECT company_name
+FROM Works
+GROUP BY company_name
+HAVING AVG(salary) > (
+  SELECT AVG(salary)
+  FROM Works
+  WHERE company_name = 'First Bank Corporation'
+);
+
+
+
+
+
+
+

@@ -1,0 +1,30 @@
+use library
+
+db.createCollection("books")
+
+db.books.insertMany([
+  { title: "Book A", pages: 120 },
+  { title: "Book B", pages: 200 },
+  { title: "Book C", pages: 300 },
+  { title: "Book D", pages: 450 },
+  { title: "Book E", pages: 150 }
+])
+
+var mapBooks = function() {
+  if (this.pages < 250)
+    emit("Small Book", 1);
+  else
+    emit("Big Book", 1);
+};
+
+var reduceBooks = function(key, values) {
+  return Array.sum(values);
+};
+
+db.books.mapReduce(
+  mapBooks,
+  reduceBooks,
+  { out: "book_count" }
+);
+
+db.book_count.find().pretty();

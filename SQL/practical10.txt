@@ -1,0 +1,81 @@
+CREATE DATABASE bank_db10;
+USE bank_db10;
+
+CREATE TABLE Branch(
+  bname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Customers(
+  cname VARCHAR(30) PRIMARY KEY,
+  city VARCHAR(30)
+);
+
+CREATE TABLE Deposit(
+  actno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  adate DATE,
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+CREATE TABLE Borrow(
+  loanno INT PRIMARY KEY,
+  cname VARCHAR(30),
+  bname VARCHAR(30),
+  amount DECIMAL(10,2),
+  FOREIGN KEY (cname) REFERENCES Customers(cname),
+  FOREIGN KEY (bname) REFERENCES Branch(bname)
+);
+
+INSERT INTO Branch VALUES
+('Perryridge', 'New York'),
+('Downtown', 'Bombay'),
+('MG Road', 'Pune');
+
+INSERT INTO Customers VALUES
+('Anil', 'Pune'),
+('Sneha', 'Bombay'),
+('Raj', 'Delhi'),
+('Isha', 'Pune');
+
+INSERT INTO Deposit VALUES
+(101, 'Anil', 'Perryridge', 5000, '1997-01-15'),
+(102, 'Sneha', 'Downtown', 8000, '1996-12-10'),
+(103, 'Raj', 'MG Road', 7000, '1997-04-20'),
+(104, 'Isha', 'Downtown', 9000, '1996-12-30');
+
+INSERT INTO Borrow VALUES
+(201, 'Anil', 'Perryridge', 10000),
+(202, 'Sneha', 'Downtown', 7000),
+(203, 'Raj', 'MG Road', 15000);
+
+SELECT bname 
+FROM Branch 
+WHERE city = 'Bombay';
+
+SELECT actno, amount 
+FROM Deposit;
+
+UPDATE Customers 
+SET city = 'Mumbai' 
+WHERE cname = 'Anil';
+
+SELECT COUNT(*) AS Total_Depositors 
+FROM Deposit;
+
+
+SELECT MIN(amount) AS Min_Amount, MAX(amount) AS Max_Amount 
+FROM Deposit;
+
+CREATE INDEX idx_amount ON Deposit(amount);
+
+CREATE VIEW Borrow_View AS 
+SELECT * FROM Borrow;
+-- Query the view
+SELECT * FROM Borrow_View;
+
+
+

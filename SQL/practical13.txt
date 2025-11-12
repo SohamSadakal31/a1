@@ -1,0 +1,134 @@
+CREATE DATABASE book_db13;
+USE book_db13;
+
+CREATE TABLE Publisher(
+  pid INT PRIMARY KEY,
+  pname VARCHAR(50),
+  address VARCHAR(100),
+  state VARCHAR(30),
+  phone VARCHAR(15),
+  emailid VARCHAR(50)
+);
+
+CREATE TABLE Book(
+  isbn INT PRIMARY KEY,
+  book_title VARCHAR(100),
+  category VARCHAR(30),
+  price DECIMAL(10,2),
+  copyright_date DATE,
+  year INT,
+  page_count INT,
+  pid INT,
+  FOREIGN KEY (pid) REFERENCES Publisher(pid)
+);
+
+CREATE TABLE Author(
+  aid INT PRIMARY KEY,
+  aname VARCHAR(50),
+  state VARCHAR(30),
+  city VARCHAR(30),
+  zip VARCHAR(10),
+  phone VARCHAR(15),
+  url VARCHAR(100)
+);
+
+CREATE TABLE Author_Book(
+  aid INT,
+  isbn INT,
+  FOREIGN KEY (aid) REFERENCES Author(aid),
+  FOREIGN KEY (isbn) REFERENCES Book(isbn)
+);
+
+CREATE TABLE Review(
+  rid INT PRIMARY KEY,
+  isbn INT,
+  rating DECIMAL(3,1),
+  FOREIGN KEY (isbn) REFERENCES Book(isbn)
+);
+
+INSERT INTO Publisher VALUES
+(1, 'MEHTA', 'Mumbai', 'MH', '9999999999', 'mehta@gmail.com'),
+(2, 'SAGE', 'Delhi', 'DL', '8888888888', 'sage@gmail.com');
+
+INSERT INTO Book VALUES
+(111, 'Revolution 2020', 'Fiction', 250, '2011-01-01', 2011, 300, 1),
+(112, 'Half Girlfriend', 'Romance', 200, '2014-01-01', 2014, 280, 1),
+(113, 'DBMS Concepts', 'Education', 500, '2010-01-01', 2010, 850, 2);
+
+INSERT INTO Author VALUES
+(1, 'CHETAN BHAGAT', 'MH', 'Mumbai', '400001', '9999000011', 'chetanbhagat.com'),
+(2, 'KORTH', 'DL', 'Delhi', '110001', '9898989898', 'dbkorth.com'),
+(3, 'CHARU', 'MH', 'Pune', '411001', '9876543210', 'charu.in');
+
+INSERT INTO Author_Book VALUES
+(1, 111), (1, 112), (2, 113);
+
+INSERT INTO Review VALUES
+(1, 111, 4.5),
+(2, 112, 4.0),
+(3, 113, 5.0);
+
+SELECT city, phone, url 
+FROM Author 
+WHERE aname = 'CHETAN BHAGAT';
+
+SELECT b.book_title, r.rid, r.rating
+FROM Book b
+JOIN Review r ON b.isbn = r.isbn;
+
+SELECT b.book_title, b.price, a.aname, a.url
+FROM Book b
+JOIN Publisher p ON b.pid = p.pid
+JOIN Author_Book ab ON b.isbn = ab.isbn
+JOIN Author a ON ab.aid = a.aid
+WHERE p.pname = 'MEHTA';
+
+UPDATE Publisher 
+SET phone = '123456' 
+WHERE pname = 'MEHTA';
+
+SELECT p.pname, 
+       AVG(b.price) AS AvgPrice,
+       MAX(b.price) AS MaxPrice,
+       MIN(b.price) AS MinPrice
+FROM Book b
+JOIN Publisher p ON b.pid = p.pid
+GROUP BY p.pname;
+
+DELETE FROM Book 
+WHERE page_count < 100;
+
+SELECT * 
+FROM Author
+WHERE city = 'Pune' 
+AND aname LIKE 'C%';
+
+SELECT * 
+FROM Author
+WHERE city = (
+  SELECT city FROM Author WHERE aname = 'KORTH'
+);
+
+DELIMITER //
+CREATE PROCEDURE update_pagecount(IN p_isbn INT, IN new_pages INT)
+BEGIN
+  UPDATE Book SET page_count = new_pages WHERE isbn = p_isbn;
+END //
+DELIMITER ;
+-- Example call:
+CALL update_pagecount(111, 350);
+
+DELIMITER //
+CREATE FUNCTION get_book_price(p_isbn INT)
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+  DECLARE p_price DECIMAL(10,2);
+  SELECT price INTO p_price FROM Book WHERE isbn = p_isbn;
+  RETURN p_price;
+END //
+DELIMITER ;
+-- Example call:
+SELECT get_book_price(111);
+
+

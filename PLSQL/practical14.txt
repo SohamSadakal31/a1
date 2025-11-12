@@ -1,0 +1,80 @@
+14 a)
+
+-- Create and use database
+CREATE DATABASE College;
+USE College;
+
+-- Create table
+CREATE TABLE Stud(
+  Roll INT PRIMARY KEY,
+  Att INT,
+  Status VARCHAR(5)
+);
+
+-- Insert sample data
+INSERT INTO Stud VALUES
+(1, 80, NULL),
+(2, 60, NULL),
+(3, 90, NULL);
+
+-- Procedure to check attendance
+DELIMITER //
+CREATE PROCEDURE Check_Attendance(IN r INT)
+BEGIN
+  DECLARE a INT;
+
+  SELECT Att INTO a FROM Stud WHERE Roll = r;
+
+  IF a < 75 THEN
+    UPDATE Stud SET Status = 'D' WHERE Roll = r;
+    SELECT 'Term not granted' AS Message;
+  ELSE
+    UPDATE Stud SET Status = 'ND' WHERE Roll = r;
+    SELECT 'Term granted' AS Message;
+  END IF;
+END //
+DELIMITER ;
+
+-- Run example
+CALL Check_Attendance(2);
+SELECT * FROM Stud;
+
+
+14 b)
+
+-- Create and use database
+CREATE DATABASE Bank;
+USE Bank;
+
+-- Create table
+CREATE TABLE Account(
+  AccNo INT PRIMARY KEY,
+  Name VARCHAR(30),
+  Balance DECIMAL(10,2)
+);
+
+-- Insert sample data
+INSERT INTO Account VALUES
+(1, 'Rahul', 5000),
+(2, 'Sneha', 2000);
+
+-- Procedure for withdrawal
+DELIMITER //
+CREATE PROCEDURE Withdraw(IN acc INT, IN amt DECIMAL(10,2))
+BEGIN
+  DECLARE bal DECIMAL(10,2);
+
+  SELECT Balance INTO bal FROM Account WHERE AccNo = acc;
+
+  IF amt > bal THEN
+    SELECT 'Error: Not enough balance!' AS Message;
+  ELSE
+    UPDATE Account SET Balance = Balance - amt WHERE AccNo = acc;
+    SELECT 'Withdrawal Successful!' AS Message;
+  END IF;
+END //
+DELIMITER ;
+
+-- Run example
+CALL Withdraw(2, 3000);
+SELECT * FROM Account;

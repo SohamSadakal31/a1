@@ -1,0 +1,452 @@
+🔹 BASICS & FUNDAMENTALS
+
+1️⃣ What is MongoDB?
+MongoDB is a NoSQL, document-oriented database that stores data in JSON-like documents (BSON). It’s schema-less and scalable, making it ideal for modern applications.
+
+2️⃣ What is a collection in MongoDB?
+A collection is similar to a table in SQL. It stores multiple documents (records) but without a fixed schema.
+
+3️⃣ What is a document?
+A document is a record in MongoDB, stored in BSON (Binary JSON) format — it contains key-value pairs.
+
+Example:
+
+{ name: "Praveen", dept: "IT", salary: 25000 }
+
+
+4️⃣ How do you create a database?
+
+use DYPIT
+
+
+MongoDB automatically creates it when you insert your first document.
+
+5️⃣ How do you create a collection?
+
+db.createCollection("Teachers")
+db.createCollection("Students")
+
+
+6️⃣ How do you insert data into a collection?
+
+db.Teachers.insertOne({ Tname: "Praveen", dname: "IT", salary: 20000 })
+
+
+Or multiple at once:
+
+db.Teachers.insertMany([
+ {Tname:"Rajesh", dname:"COMP", salary:30000},
+ {Tname:"Suresh", dname:"E&TC", salary:28000}
+])
+
+🔹 BASIC QUERIES
+
+7️⃣ Display all documents in a collection.
+
+db.Teachers.find()
+
+
+8️⃣ Display all documents neatly (readable format).
+
+db.Teachers.find().pretty()
+
+
+9️⃣ Display all teachers of Computer department.
+
+db.Teachers.find({ dname: "COMP" })
+
+
+🔟 Display all teachers of Computer, IT, and E&TC departments.
+
+db.Teachers.find({ dname: { $in: ["COMP", "IT", "E&TC"] } })
+
+
+1️⃣1️⃣ Find teachers with salary ≥ 10000.
+
+db.Teachers.find({ salary: { $gte: 10000 } })
+
+
+1️⃣2️⃣ Find student info with roll_no = 2 or Sname = "xyz".
+
+db.Students.find({ $or: [ { roll_no: 2 }, { Sname: "xyz" } ] })
+
+🔹 UPDATE OPERATIONS
+
+1️⃣3️⃣ Update experience of teacher Praveen to 10 years (insert if not present).
+
+db.Teachers.updateOne(
+  { Tname: "Praveen" },
+  { $set: { experience: 10 } },
+  { upsert: true }
+)
+
+
+1️⃣4️⃣ Update department of all IT teachers to COMP.
+
+db.Teachers.updateMany(
+  { dname: "IT" },
+  { $set: { dname: "COMP" } }
+)
+
+
+1️⃣5️⃣ Update department of teacher Rajesh to IT using save().
+
+var t = db.Teachers.findOne({ Tname: "Rajesh" })
+t.dname = "IT"
+db.Teachers.save(t)
+
+🔹 DELETE & SORT OPERATIONS
+
+1️⃣6️⃣ Delete all teachers in IT department.
+
+db.Teachers.deleteMany({ dname: "IT" })
+
+
+1️⃣7️⃣ Display first 3 teachers in ascending order of name.
+
+db.Teachers.find().sort({ Tname: 1 }).limit(3).pretty()
+
+🔹 AGGREGATION OPERATIONS
+
+1️⃣8️⃣ Find average salary of Computer department.
+
+db.Teachers.aggregate([
+  { $match: { dname: "COMP" } },
+  { $group: { _id: "$dname", avgSalary: { $avg: "$salary" } } }
+])
+
+
+1️⃣9️⃣ Find minimum and maximum salary of E&TC department.
+
+db.Teachers.aggregate([
+  { $match: { dname: "E&TC" } },
+  { $group: { _id: "$dname", minSal: { $min: "$salary" }, maxSal: { $max: "$salary" } } }
+])
+
+
+2️⃣0️⃣ Find total salary of all teachers.
+
+db.Teachers.aggregate([
+  { $group: { _id: null, totalSalary: { $sum: "$salary" } } }
+])
+
+
+2️⃣1️⃣ Department-wise average salary.
+
+db.Teachers.aggregate([
+  { $group: { _id: "$dname", avgSalary: { $avg: "$salary" } } }
+])
+
+
+2️⃣2️⃣ Number of employees per department.
+
+db.Teachers.aggregate([
+  { $group: { _id: "$dname", count: { $sum: 1 } } }
+])
+
+
+2️⃣3️⃣ Department-wise total salary ≥ 50000.
+
+db.Teachers.aggregate([
+  { $group: { _id: "$dname", totalSalary: { $sum: "$salary" } } },
+  { $match: { totalSalary: { $gte: 50000 } } }
+])
+
+🔹 INDEXING QUESTIONS
+
+2️⃣4️⃣ What is an index in MongoDB?
+An index improves query performance by allowing faster searching and sorting of data, similar to an index in a book.
+
+2️⃣5️⃣ How to create a single-field index?
+
+db.Teachers.createIndex({ Tname: 1 })
+
+
+2️⃣6️⃣ How to create a compound index?
+
+db.Teachers.createIndex({ dname: 1, salary: -1 })
+
+
+2️⃣7️⃣ How to create a unique index?
+
+db.Students.createIndex({ roll_no: 1 }, { unique: true })
+
+
+2️⃣8️⃣ How to show all indexes in a collection?
+
+db.Teachers.getIndexes()
+
+🔹 ZIP DATABASE & INDEXING PRACTICAL
+
+2️⃣9️⃣ Import zip.json file.
+
+mongoimport --db ZipDB --collection zip --file zip.json
+
+
+3️⃣0️⃣ Create single field, composite, and multikey indexes.
+
+db.zip.createIndex({ city: 1 })
+db.zip.createIndex({ state: 1, pop: -1 })
+db.zip.createIndex({ loc: "2d" }) // For geospatial
+
+
+3️⃣1️⃣ Display all cities with population > 1600.
+
+db.zip.find({ pop: { $gt: 1600 } })
+
+
+3️⃣2️⃣ Display all cities in state “KS”.
+
+db.zip.find({ state: "KS" })
+
+
+3️⃣3️⃣ Display location of city “TIMKEN”.
+
+db.zip.find({ city: "TIMKEN" }, { loc: 1, _id: 0 })
+
+🔹 MAPREDUCE QUESTIONS
+
+3️⃣4️⃣ What is MapReduce in MongoDB?
+MapReduce is used for aggregation and data analysis by dividing tasks into two steps:
+
+Map: Process and emit key-value pairs
+
+Reduce: Combine values by key.
+
+3️⃣5️⃣ Count Males and Females.
+
+var map = function() { emit(this.gender, 1); };
+var reduce = function(key, values) { return Array.sum(values); };
+db.users.mapReduce(map, reduce, { out: "genderCount" });
+
+
+3️⃣6️⃣ Count users per hobby.
+
+var map = function() {
+  var h = this.hobbies.split(",");
+  for (var i in h) emit(h[i], 1);
+};
+var reduce = function(key, values) { return Array.sum(values); };
+db.users.mapReduce(map, reduce, { out: "hobbyCount" });
+
+
+3️⃣7️⃣ Find total population in each state (zip.json).
+
+var map = function() { emit(this.state, this.pop); };
+var reduce = function(key, values) { return Array.sum(values); };
+db.zip.mapReduce(map, reduce, { out: "statePopulation" });
+
+
+3️⃣8️⃣ Library DB – Small vs Big books using MapReduce.
+
+var map = function() {
+  if (this.pages < 250)
+    emit("Small Book", 1);
+  else
+    emit("Big Book", 1);
+};
+var reduce = function(key, values) { return Array.sum(values); };
+db.books.mapReduce(map, reduce, { out: "bookTypeCount" });
+
+🔹 GAMES COLLECTION PRACTICAL
+
+3️⃣9️⃣ Create ‘games’ collection and insert data.
+
+db.games.insertMany([
+ { name:"NFS", gametype:"Racing", rating:90 },
+ { name:"GTA", gametype:"Action", rating:95 },
+ { name:"FIFA", gametype:"Sports", rating:85 }
+])
+
+
+4️⃣0️⃣ Display all games.
+
+db.games.find()
+
+
+4️⃣1️⃣ Display top 3 highest-rated games.
+
+db.games.find().sort({ rating: -1 }).limit(3)
+
+
+4️⃣2️⃣ Add achievements to two favorite games.
+
+db.games.updateMany(
+  { name: { $in: ["GTA", "NFS"] } },
+  { $set: { achievements: ["Game Master", "Speed Demon"] } }
+)
+
+
+4️⃣3️⃣ Display games with both achievements.
+
+db.games.find({ achievements: { $all: ["Game Master", "Speed Demon"] } })
+
+
+4️⃣4️⃣ Display only games having any achievements.
+
+db.games.find({ achievements: { $exists: true } })
+
+🔹 MISCELLANEOUS THEORY (asked often)
+
+4️⃣5️⃣ Difference between SQL and MongoDB?
+
+SQL	MongoDB
+Table-based	Document-based
+Fixed schema	Flexible schema
+Joins used	Embedded docs / $lookup
+ACID	BASE (eventually consistent)
+
+4️⃣6️⃣ What is BSON?
+BSON (Binary JSON) is a binary-encoded format used by MongoDB to store documents efficiently.
+
+4️⃣7️⃣ What is the difference between find() and findOne()?
+find() returns all matching documents, while findOne() returns only the first.
+
+4️⃣8️⃣ What is the purpose of the pretty() method?
+It formats query results to display them in an easy-to-read form.
+
+4️⃣9️⃣ How do you delete a collection?
+
+db.Teachers.drop()
+
+
+5️⃣0️⃣ How do you drop an entire database?
+
+db.dropDatabase()
+
+🔹 1️⃣ What is MongoDB?
+
+MongoDB is an open-source NoSQL database that stores data in JSON-like (BSON) documents instead of rows and columns like MySQL. It’s fast, flexible, and designed for large-scale, modern applications.
+
+🔹 2️⃣ What does “NoSQL” mean?
+
+NoSQL = Not Only SQL.
+It means MongoDB doesn’t use traditional tables and schemas — it stores unstructured, semi-structured, or structured data in a flexible format.
+
+🔹 3️⃣ Difference between SQL and NoSQL databases?
+SQL (MySQL)	NoSQL (MongoDB)
+Table-based	Document-based
+Fixed schema	Dynamic schema
+Uses rows & columns	Uses JSON-like documents
+Relationships via joins	Relationships via embedding or referencing
+ACID transactions	BASE (Basically Available, Soft state, Eventual consistency)
+🔹 4️⃣ Why use MongoDB over MySQL?
+
+Schema flexibility (no need to predefine columns)
+
+Handles unstructured & hierarchical data easily
+
+Horizontal scalability (works well with big data)
+
+Faster development and easier JSON integration with applications
+
+🔹 5️⃣ What is a Collection in MongoDB?
+
+A collection is like a table in SQL — it’s a group of documents that share similar structure or purpose.
+
+🔹 6️⃣ What is a Document in MongoDB?
+
+A document is a record in a collection stored as BSON (Binary JSON).
+Example:
+
+{ name: "Rajesh", dept: "COMP", salary: 30000 }
+
+🔹 7️⃣ What is BSON?
+
+BSON stands for Binary JSON — it’s the internal data format MongoDB uses. It extends JSON with additional data types like Date, ObjectId, and is more efficient for storage and speed.
+
+🔹 8️⃣ What is an ObjectId?
+
+It’s a unique identifier automatically generated by MongoDB for each document. It contains timestamp + machine ID + process ID + counter — ensuring uniqueness.
+
+🔹 9️⃣ What is a Schema in MongoDB?
+
+MongoDB is schema-less, meaning different documents in the same collection can have different fields.
+For example:
+
+{ name: "A", age: 20 }
+{ name: "B", city: "Pune" }
+
+🔹 🔟 What is the data model used in MongoDB?
+
+MongoDB uses a document data model, where data is stored as key-value pairs inside documents (similar to JSON).
+
+🔹 1️⃣1️⃣ What are indexes in MongoDB and why are they important?
+
+Indexes help speed up search queries.
+Without indexes, MongoDB must scan every document (slow).
+Example:
+
+db.students.createIndex({ roll_no: 1 })
+
+🔹 1️⃣2️⃣ What is Aggregation in MongoDB?
+
+Aggregation is used for data analysis and computation (like SUM, AVG, COUNT).
+It’s similar to GROUP BY in SQL.
+Example:
+
+db.Teachers.aggregate([{ $group: { _id: "$dept", total: { $sum: "$salary" } } }])
+
+🔹 1️⃣3️⃣ What is MapReduce in MongoDB?
+
+MapReduce is a data processing model used for complex aggregations.
+
+Map: Processes and emits key-value pairs.
+
+Reduce: Combines values with the same key.
+Used for analytics like counting, sums, or averages.
+
+🔹 1️⃣4️⃣ What are CRUD operations in MongoDB?
+
+CRUD = Create, Read, Update, Delete.
+
+Create → insertOne() / insertMany()
+
+Read → find() / findOne()
+
+Update → updateOne() / updateMany()
+
+Delete → deleteOne() / deleteMany()
+
+🔹 1️⃣5️⃣ How do you sort data in MongoDB?
+
+Using sort() function:
+
+db.Teachers.find().sort({ salary: -1 })   // -1 = descending, 1 = ascending
+
+🔹 1️⃣6️⃣ How is MongoDB different from traditional RDBMS (MySQL)?
+
+MongoDB doesn’t use JOINs (it uses embedded documents or $lookup)
+
+Data is flexible, not bound to a fixed schema
+
+Better suited for hierarchical and JSON data
+
+Scales horizontally using sharding
+
+🔹 1️⃣7️⃣ What is Sharding in MongoDB?
+
+Sharding means splitting large data across multiple servers for faster access and scalability.
+
+🔹 1️⃣8️⃣ What is Replication in MongoDB?
+
+Replication means copying data across multiple servers to ensure availability and fault tolerance (if one server fails, others take over).
+
+🔹 1️⃣9️⃣ What are MongoDB Compass and Mongo Shell?
+
+Mongo Shell: Command-line interface to interact with the database.
+
+MongoDB Compass: GUI (Graphical Interface) for easy data visualization and queries.
+
+🔹 2️⃣0️⃣ What is the difference between save() and insert()?
+
+insert() adds a new document only.
+
+save() can insert or update — if document exists (same _id), it updates; otherwise, it inserts.
+
+✅ BONUS EXAM TIP:
+If the examiner asks something like
+
+“Why MongoDB is used in real-world applications?”
+Say confidently:
+“Because MongoDB’s flexible schema, JSON data format, and scalability make it ideal for web apps, IoT, analytics, and any system that handles semi-structured or fast-changing data.”

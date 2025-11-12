@@ -1,0 +1,41 @@
+-- ============================================
+-- Problem Statement 2 (DDL USING MYSQL)
+-- ============================================
+
+-- 1️⃣ Create Database
+CREATE DATABASE BankDB;
+USE BankDB;
+
+-- 2️⃣ Create Table: Customer
+CREATE TABLE Customer (
+    CustID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Cust_Address VARCHAR(100),
+    Phone_no VARCHAR(15),
+    Email_ID VARCHAR(50),
+    Age INT
+);
+
+-- 3️⃣ Create Table: Branch
+CREATE TABLE Branch (
+    Branch_ID INT PRIMARY KEY,
+    Branch_Name VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+-- 4️⃣ Create Table: Account (with Referential Integrity)
+CREATE TABLE Account (
+    Account_no INT PRIMARY KEY,
+    Branch_ID INT,
+    CustID INT,
+    open_date DATE,
+    Account_type VARCHAR(20),
+    Balance DECIMAL(10,2),
+    FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+    FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+-- 5️⃣ Insert Sample Data into Customer
+INSERT INTO Customer VALUES
+(101, 'Rohit', 'Mumbai', '9876543210', 'rohit@gmail.com', 25),
+(102, 'Sneha', 'Pune', '9823456789', 'sn

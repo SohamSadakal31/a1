@@ -1,0 +1,111 @@
+18 a)
+
+-- Create and use database
+CREATE DATABASE ClientDB;
+USE ClientDB;
+
+-- Create main table
+CREATE TABLE clientmstr(
+  client_id INT,
+  client_name VARCHAR(30),
+  balance DECIMAL(10,2)
+);
+
+-- Create audit table
+CREATE TABLE audit_trade(
+  client_id INT,
+  client_name VARCHAR(30),
+  balance DECIMAL(10,2),
+  action_type VARCHAR(10)
+);
+
+-- Insert sample data
+INSERT INTO clientmstr VALUES
+(1, 'Ravi', 5000),
+(2, 'Sneha', 3000),
+(3, 'Amit', 7000);
+
+-- Trigger for UPDATE
+DELIMITER //
+CREATE TRIGGER after_client_update
+AFTER UPDATE ON clientmstr
+FOR EACH ROW
+BEGIN
+  INSERT INTO audit_trade VALUES (OLD.client_id, OLD.client_name, OLD.balance, 'UPDATE');
+END //
+DELIMITER ;
+
+-- Trigger for DELETE
+DELIMITER //
+CREATE TRIGGER after_client_delete
+AFTER DELETE ON clientmstr
+FOR EACH ROW
+BEGIN
+  INSERT INTO audit_trade VALUES (OLD.client_id, OLD.client_name, OLD.balance, 'DELETE');
+END //
+DELIMITER ;
+
+-- Example actions
+UPDATE clientmstr SET balance = 9000 WHERE client_id = 1;
+DELETE FROM clientmstr WHERE client_id = 2;
+
+-- Check results
+SELECT * FROM audit_trade;
+
+
+18 b)
+
+-- Create and use database
+CREATE DATABASE CompanyDB;
+USE CompanyDB;
+
+-- Create employee table
+CREATE TABLE Emp(
+  e_no INT,
+  e_name VARCHAR(30),
+  salary DECIMAL(10,2)
+);
+
+-- Create tracking table
+CREATE TABLE Tracking(
+  e_no INT,
+  salary DECIMAL(10,2)
+);
+
+-- Trigger for BEFORE INSERT
+DELIMITER //
+CREATE TRIGGER check_salary_before_insert
+BEFORE INSERT ON Emp
+FOR EACH ROW
+BEGIN
+  IF NEW.salary < 50000 THEN
+    INSERT INTO Tracking VALUES (NEW.e_no, NEW.salary);
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Error: Salary less than 50,000 not allowed for insert!';
+  END IF;
+END //
+DELIMITER ;
+
+-- Trigger for BEFORE UPDATE
+DELIMITER //
+CREATE TRIGGER check_salary_before_update
+BEFORE UPDATE ON Emp
+FOR EACH ROW
+BEGIN
+  IF NEW.salary < 50000 THEN
+    INSERT INTO Tracking VALUES (NEW.e_no, NEW.salary);
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Error: Salary less than 50,000 not allowed for update!';
+  END IF;
+END //
+DELIMITER ;
+
+-- Try inserting records
+INSERT INTO Emp VALUES (1, 'Ravi', 40000);   -- Will be blocked
+INSERT INTO Emp VALUES (2, 'Sneha', 60000);  -- Will work
+
+-- Try updating
+UPDATE Emp SET salary = 45000 WHERE e_no = 2; -- Will be blocked
+
+-- Check tracking table
+SELECT * FROM Tracking;

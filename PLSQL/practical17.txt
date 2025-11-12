@@ -1,0 +1,109 @@
+17 a)
+
+-- Create and use database
+CREATE DATABASE BankDB;
+USE BankDB;
+
+-- Create table
+CREATE TABLE Account(
+  acc_no INT,
+  name VARCHAR(30),
+  last_transaction DATE,
+  status VARCHAR(10)
+);
+
+-- Insert sample data
+INSERT INTO Account VALUES
+(1, 'Ravi', '2024-10-01', 'Inactive'),
+(2, 'Sneha', '2025-10-20', 'Active'),
+(3, 'Amit', '2023-09-25', 'Inactive');
+
+-- Procedure using implicit cursor (MySQL version)
+DELIMITER //
+CREATE PROCEDURE Activate_Accounts()
+BEGIN
+  DECLARE rows_updated INT DEFAULT 0;
+
+  UPDATE Account
+  SET status = 'Active'
+  WHERE DATEDIFF(CURDATE(), last_transaction) > 365
+    AND status = 'Inactive';
+
+  SET rows_updated = ROW_COUNT();
+
+  IF rows_updated > 0 THEN
+    SELECT CONCAT('Accounts activated: ', rows_updated) AS Message;
+  ELSE
+    SELECT 'No accounts found for activation.' AS Message;
+  END IF;
+END //
+DELIMITER ;
+
+-- Run procedure
+CALL Activate_Accounts();
+SELECT * FROM Account;
+
+
+17 c)
+
+-- Create and use database
+CREATE DATABASE OrgDB;
+USE OrgDB;
+
+-- Create main employee table
+CREATE TABLE EMP(
+  e_no INT,
+  d_no INT,
+  salary DECIMAL(10,2)
+);
+
+-- Create target table
+CREATE TABLE dept_salary(
+  d_no INT,
+  avg_salary DECIMAL(10,2)
+);
+
+-- Insert sample data
+INSERT INTO EMP VALUES
+(1, 10, 30000),
+(2, 10, 35000),
+(3, 20, 50000),
+(4, 20, 45000),
+(5, 30, 25000);
+
+-- Procedure with parameterized cursor
+DELIMITER //
+CREATE PROCEDURE Dept_Avg_Salary()
+BEGIN
+  DECLARE d INT;
+  DECLARE done INT DEFAULT 0;
+  DECLARE avg_sal DECIMAL(10,2);
+
+  -- Cursor to get all department numbers (distinct)
+  DECLARE cur CURSOR FOR SELECT DISTINCT d_no FROM EMP;
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+  OPEN cur;
+
+  dept_loop: LOOP
+    FETCH cur INTO d;
+    IF done = 1 THEN
+      LEAVE dept_loop;
+    END IF;
+
+    -- Calculate average salary for each department
+    SELECT AVG(salary) INTO avg_sal FROM EMP WHERE d_no = d;
+
+    -- Insert into dept_salary table
+    INSERT INTO dept_salary VALUES (d, avg_sal);
+  END LOOP;
+
+  CLOSE cur;
+END //
+DELIMITER ;
+
+-- Run the procedure
+CALL Dept_Avg_Salary();
+
+-- Check the result
+SELECT * FROM dept_salary;
